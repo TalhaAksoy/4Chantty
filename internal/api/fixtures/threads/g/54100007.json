@@ -1,0 +1,40 @@
+{
+  "posts": [
+    {
+      "no": 54100007,
+      "now": "12/20/26(Sun)11:30:00",
+      "name": "Anonymous",
+      "com": "My laptop fan ramps up every few seconds even when idle. Temps hover around 50C. Any ideas what to check first?",
+      "time": 1797766200,
+      "resto": 0,
+      "sub": "Laptop fan spins up under light load",
+      "semantic_url": "laptop_fan_spins_up_under_light_load",
+      "replies": 3,
+      "images": 0
+    },
+    {
+      "no": 54100701,
+      "now": "12/20/26(Sun)11:38:21",
+      "name": "Anonymous",
+      "com": "Check what&#039;s using CPU:<br><pre class=\"prettyprint\">top -b -n1 | head -15</pre><br>Also check for a runaway indexer or a browser tab.",
+      "time": 1797766701,
+      "resto": 54100007
+    },
+    {
+      "no": 54100702,
+      "now": "12/20/26(Sun)11:45:09",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100701\" class=\"quotelink\">&gt;&gt;54100701</a><br>It was a background sync daemon. <span class=\"quote\">&gt;tfw 40% CPU while doing nothing</span>",
+      "time": 1797767109,
+      "resto": 54100007
+    },
+    {
+      "no": 54100703,
+      "now": "12/20/26(Sun)11:59:33",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100007\" class=\"quotelink\">&gt;&gt;54100007 (OP)</a><br>Clean the heatsink &amp; replace the thermal paste if it&#039;s more than two years old. <s>and stop using it on a blanket</s>",
+      "time": 1797767973,
+      "resto": 54100007
+    }
+  ]
+}

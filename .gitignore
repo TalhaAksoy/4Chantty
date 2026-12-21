@@ -1,0 +1,19 @@
+# Build outputs
+/chantty
+/chantty.exe
+/bin/
+/dist/
+
+# Go test / coverage / profiling artifacts
+*.test
+*.out
+coverage.*
+*.prof
+
+# Python bytecode from scripts/pty_smoke.py
+__pycache__/
+*.pyc
+
+# Misc temp files
+*.tmp
+.DS_Store

@@ -1,0 +1,56 @@
+{
+  "posts": [
+    {
+      "no": 54100004,
+      "now": "12/21/26(Mon)06:40:00",
+      "name": "Anonymous",
+      "com": "I&#039;m trying to write a small generic helper:<br><br><pre class=\"prettyprint\">func Map[T, U any](xs []T, f func(T) U) []U {<br>    out := make([]U, 0, len(xs))<br>    for _, x := range xs {<br>        out = append(out, f(x))<br>    }<br>    return out<br>}</pre><br><br>But when I call Map(nums, func(n int) string { return strconv.Itoa(n) }) the compiler complains it cannot infer U. What am I missing? &#039;any&#039; should be fine, right?",
+      "time": 1797835200,
+      "resto": 0,
+      "sub": "Go generics: why doesn't this compile?",
+      "semantic_url": "go_generics_why_doesnt_this_compile",
+      "replies": 5,
+      "images": 0
+    },
+    {
+      "no": 54100401,
+      "now": "12/21/26(Mon)06:47:19",
+      "name": "Anonymous",
+      "com": "Show the exact error. Also, did you actually pass a typed function? <b>func(n int) string</b> should infer U = string fine on Go 1.21+.",
+      "time": 1797835639,
+      "resto": 54100004
+    },
+    {
+      "no": 54100402,
+      "now": "12/21/26(Mon)06:52:44",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100004\" class=\"quotelink\">&gt;&gt;54100004 (OP)</a><br><span class=\"quote\">&gt;what am I missing</span><br>Probably that Go doesn&#039;t allow methods with type parameters, so if Map is a method on a struct it won&#039;t compile.",
+      "time": 1797835964,
+      "resto": 54100004
+    },
+    {
+      "no": 54100403,
+      "now": "12/21/26(Mon)06:58:03",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100402\" class=\"quotelink\">&gt;&gt;54100402</a><br>This. Generic methods are not a thing &amp; never were. Use a plain function or a generic type.",
+      "time": 1797836283,
+      "resto": 54100004
+    },
+    {
+      "no": 54100404,
+      "now": "12/21/26(Mon)07:10:35",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100004\" class=\"quotelink\">&gt;&gt;54100004 (OP)</a><br>Works on my machine:<br><pre class=\"prettyprint\">nums := []int{1, 2, 3}<br>out := Map(nums, func(n int) string { return strconv.Itoa(n) })</pre><br>Post the full error &amp; your Go version.",
+      "time": 1797837035,
+      "resto": 54100004
+    },
+    {
+      "no": 54100405,
+      "now": "12/21/26(Mon)07:15:59",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100404\" class=\"quotelink\">&gt;&gt;54100404</a><br><span class=\"quote\">&gt;works on my machine</span><br>Never fails. Also check you&#039;re not importing a package that shadows Map.",
+      "time": 1797837359,
+      "resto": 54100004
+    }
+  ]
+}

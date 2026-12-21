@@ -1,0 +1,58 @@
+{
+  "posts": [
+    {
+      "no": 54100005,
+      "now": "12/20/26(Sun)19:22:00",
+      "name": "Anonymous",
+      "com": "Keyboard general: post your board, switches and keycaps.<br><br><span class=\"quote\">&gt;currently typing on a 75% with tactile switches and PBT keycaps</span><br>My wallet says no more group buys. My heart says otherwise.",
+      "time": 1797794520,
+      "resto": 0,
+      "sub": "Mechanical keyboard general",
+      "semantic_url": "mechanical_keyboard_general",
+      "filename": "keyboard_layout",
+      "ext": ".png",
+      "w": 640,
+      "h": 360,
+      "tn_w": 250,
+      "tn_h": 140,
+      "tim": 1797794520000,
+      "md5": "3beb5301f11afd76ec12b46a5df5b4bf",
+      "fsize": 12104,
+      "demo_image": "demo3.png",
+      "replies": 4,
+      "images": 1
+    },
+    {
+      "no": 54100501,
+      "now": "12/20/26(Sun)19:30:11",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100005\" class=\"quotelink\">&gt;&gt;54100005 (OP)</a><br>60% + lubed linears here. Once you go split spacebar you never go back. <s>(send help)</s>",
+      "time": 1797795011,
+      "resto": 54100005
+    },
+    {
+      "no": 54100502,
+      "now": "12/20/26(Sun)19:41:26",
+      "name": "Anonymous",
+      "com": "<span class=\"quote\">&gt;tactile switches</span><br>Ah, a person of culture. What weight?",
+      "time": 1797795686,
+      "resto": 54100005
+    },
+    {
+      "no": 54100503,
+      "now": "12/20/26(Sun)19:55:03",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100502\" class=\"quotelink\">&gt;&gt;54100502</a><br>55g browns, lubed and filmed. <s>yes, I know, browns aren&#039;t tactile</s>",
+      "time": 1797796503,
+      "resto": 54100005
+    },
+    {
+      "no": 54100504,
+      "now": "12/20/26(Sun)20:08:47",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100005\" class=\"quotelink\">&gt;&gt;54100005 (OP)</a><br>Just get a Topre board and be done with it. &amp; remember: <a href=\"https://deskthority.net/wiki/Keyboard_University\" target=\"_blank\" rel=\"nofollow\">Keyboard University</a> is a good read.",
+      "time": 1797797327,
+      "resto": 54100005
+    }
+  ]
+}

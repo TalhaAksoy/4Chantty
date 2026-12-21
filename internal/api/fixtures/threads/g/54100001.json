@@ -1,0 +1,66 @@
+{
+  "posts": [
+    {
+      "no": 54100001,
+      "now": "12/15/26(Tue)12:00:00",
+      "name": "Anonymous",
+      "com": "Welcome to /g/ - Technology.<br><br><span class=\"quote\">&gt;read the sticky before posting</span><br><span class=\"quote\">&gt;no homework threads outside /wsr/</span><br><br>Useful resources:<br><a href=\"https://www.gnu.org/software/bash/manual/bash.html\" target=\"_blank\" rel=\"nofollow\">GNU Bash manual</a><br><a href=\"https://go.dev/doc/\" target=\"_blank\" rel=\"nofollow\">The Go documentation</a><br><br><span class=\"quote\">&gt;mfw nobody reads this</span><br><s>secret: the sticky is updated every Monday</s>",
+      "time": 1797336000,
+      "resto": 0,
+      "sub": "Technology Sticky",
+      "semantic_url": "technology",
+      "sticky": 1,
+      "replies": 6,
+      "images": 0
+    },
+    {
+      "no": 54100101,
+      "now": "12/15/26(Tue)12:14:10",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100001\" class=\"quotelink\">&gt;&gt;54100001 (OP)</a><br>Is there a good guide for setting up a home server? I have an old office PC &amp; two drives lying around.",
+      "time": 1797336850,
+      "resto": 54100001
+    },
+    {
+      "no": 54100102,
+      "now": "12/15/26(Tue)12:31:42",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100101\" class=\"quotelink\">&gt;&gt;54100101</a><br>Start with the sticky, anon. There is a whole home server thread on page 1.",
+      "time": 1797337902,
+      "resto": 54100001
+    },
+    {
+      "no": 54100103,
+      "now": "12/15/26(Tue)13:05:00",
+      "name": "Anonymous",
+      "com": "<span class=\"quote\">&gt;be me</span><br><span class=\"quote\">&gt;tries to read sticky</span><br><span class=\"quote\">&gt;it&#039;s a wall of text</span><br>Anyway, thanks for the links. Bookmarked.",
+      "time": 1797339900,
+      "resto": 54100001
+    },
+    {
+      "no": 54100104,
+      "now": "12/15/26(Tue)14:22:18",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100001\" class=\"quotelink\">&gt;&gt;54100001</a><br><span class=\"quote\">&gt;no homework threads outside /wsr/</span><br>Good, that answers my question.",
+      "time": 1797344538,
+      "resto": 54100001
+    },
+    {
+      "no": 54100105,
+      "now": "12/15/26(Tue)15:47:03",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100102\" class=\"quotelink\">&gt;&gt;54100102</a><br>Found it, thanks. The search actually works if you use it.",
+      "time": 1797349623,
+      "resto": 54100001
+    },
+    {
+      "no": 54100106,
+      "now": "12/16/26(Wed)09:10:00",
+      "name": "Mod",
+      "com": "Reminder: keep it civil &amp; on topic. <s>this is a demo reply from a moderator</s><br><span class=\"quote\">&gt;read the sticky before posting</span>",
+      "time": 1797412200,
+      "resto": 54100001,
+      "capcode": "Mod"
+    }
+  ]
+}

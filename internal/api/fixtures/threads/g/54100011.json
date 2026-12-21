@@ -1,0 +1,32 @@
+{
+  "posts": [
+    {
+      "no": 54100011,
+      "now": "12/18/26(Fri)10:10:00",
+      "name": "Anonymous",
+      "com": "Woke up, read the news, saw three new frameworks. I just want to render a button. <span class=\"quote\">&gt;why is there a build step for my build step</span>",
+      "time": 1797588600,
+      "resto": 0,
+      "sub": "Web development is a mistake",
+      "semantic_url": "web_development_is_a_mistake",
+      "replies": 2,
+      "images": 0
+    },
+    {
+      "no": 54101101,
+      "now": "12/18/26(Fri)10:18:22",
+      "name": "Anonymous",
+      "com": "<span class=\"quote\">&gt;three new frameworks</span><br>Skill issue. Try plain HTML &amp; a little CSS. &lt;button&gt; still works.",
+      "time": 1797589102,
+      "resto": 54100011
+    },
+    {
+      "no": 54101102,
+      "now": "12/18/26(Fri)10:27:40",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54101101\" class=\"quotelink\">&gt;&gt;54101101</a><br><span class=\"quote\">&gt;plain HTML</span><br>How dare you suggest something that works &amp; lasts more than six months. <s>(sent from my hydration framework)</s>",
+      "time": 1797589660,
+      "resto": 54100011
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "posts": [
+    {
+      "no": 54100012,
+      "now": "12/17/26(Thu)20:15:00",
+      "name": "Anonymous",
+      "com": "Starting university soon. Looking for a note-taking app that works offline, supports Markdown, and syncs between laptop and phone.",
+      "time": 1797538500,
+      "resto": 0,
+      "sub": "Best note-taking app for classes?",
+      "semantic_url": "best_note_taking_app_for_classes",
+      "replies": 2,
+      "images": 0
+    },
+    {
+      "no": 54101201,
+      "now": "12/17/26(Thu)20:23:05",
+      "name": "Anonymous",
+      "com": "Obsidian with plain Markdown files, or Logseq if you like outlines. Both store text locally, so you can sync with anything.",
+      "time": 1797538985,
+      "resto": 54100012
+    },
+    {
+      "no": 54101202,
+      "now": "12/17/26(Thu)20:31:19",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54101201\" class=\"quotelink\">&gt;&gt;54101201</a><br>Seconding plain Markdown. <span class=\"quote\">&gt;your notes outlive the app when they&#039;re just files</span>",
+      "time": 1797539479,
+      "resto": 54100012
+    }
+  ]
+}

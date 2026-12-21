@@ -1,0 +1,40 @@
+{
+  "posts": [
+    {
+      "no": 54100010,
+      "now": "12/18/26(Fri)17:45:00",
+      "name": "Anonymous",
+      "com": "Every thread I open says &quot;just use Arch&quot; or &quot;I use Arch btw&quot;. Is it actually good for beginners or is it a meme?",
+      "time": 1797615900,
+      "resto": 0,
+      "sub": "Why does everyone recommend Arch?",
+      "semantic_url": "why_does_everyone_recommend_arch",
+      "replies": 3,
+      "images": 0
+    },
+    {
+      "no": 54101001,
+      "now": "12/18/26(Fri)17:52:31",
+      "name": "Anonymous",
+      "com": "It&#039;s both. The wiki is excellent &amp; teaches you how your system works. But expect to fix things after updates.",
+      "time": 1797616351,
+      "resto": 54100010
+    },
+    {
+      "no": 54101002,
+      "now": "12/18/26(Fri)18:01:10",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100010\" class=\"quotelink\">&gt;&gt;54100010 (OP)</a><br><span class=\"quote\">&gt;is it a meme</span><br>Yes. <a href=\"https://wiki.archlinux.org/title/Installation_guide\" target=\"_blank\" rel=\"nofollow\">Read the installation guide</a> and decide for yourself.",
+      "time": 1797616870,
+      "resto": 54100010
+    },
+    {
+      "no": 54101003,
+      "now": "12/18/26(Fri)18:12:44",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54101002\" class=\"quotelink\">&gt;&gt;54101002</a><br>This. If you can follow the guide without copying commands blindly, you are ready.",
+      "time": 1797617564,
+      "resto": 54100010
+    }
+  ]
+}

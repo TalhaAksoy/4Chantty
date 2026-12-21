@@ -1,0 +1,82 @@
+{
+  "posts": [
+    {
+      "no": 54100002,
+      "now": "12/21/26(Mon)08:12:00",
+      "name": "Anonymous",
+      "com": "I have an old ThinkPad (T480, 16GB RAM) and I want to daily drive Linux for university. I mostly need a browser, a terminal, LaTeX and maybe Steam.<br><br><span class=\"quote\">&gt;before you ask: yes, I already backed up my files</span><br><br>Which distro should I install? I keep hearing &quot;Mint&quot; and &quot;Fedora&quot;, but Arch is tempting.",
+      "time": 1797840720,
+      "resto": 0,
+      "sub": "Which Linux distro should I install?",
+      "semantic_url": "which_linux_distro_should_i_install",
+      "filename": "distro_choices",
+      "ext": ".png",
+      "w": 640,
+      "h": 360,
+      "tn_w": 250,
+      "tn_h": 140,
+      "tim": 1797840720000,
+      "md5": "8460be97832bf9beb3174f47c6b5e840",
+      "fsize": 14834,
+      "demo_image": "demo1.png",
+      "replies": 7,
+      "images": 1
+    },
+    {
+      "no": 54100201,
+      "now": "12/21/26(Mon)08:19:41",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100002\" class=\"quotelink\">&gt;&gt;54100002 (OP)</a><br>If you value your time: <b>Linux Mint</b> or Fedora Workstation. Both work out of the box &amp; have huge wikis.<br><br><span class=\"quote\">&gt;arch is tempting</span><br>It always is. Make a separate /home and try it in a VM first.",
+      "time": 1797841181,
+      "resto": 54100002
+    },
+    {
+      "no": 54100202,
+      "now": "12/21/26(Mon)08:25:10",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100201\" class=\"quotelink\">&gt;&gt;54100201</a> <a href=\"#p54100002\" class=\"quotelink\">&gt;&gt;54100002</a><br>This. Also check your laptop&#039;s compatibility page. Most ThinkPads work great, but check the fingerprint reader.",
+      "time": 1797841510,
+      "resto": 54100002
+    },
+    {
+      "no": 54100203,
+      "now": "12/21/26(Mon)08:31:55",
+      "name": "Anonymous",
+      "com": "NixOS if you want to learn something new.<br><br><s>it will consume your entire weekend</s><br><br><a href=\"https://nixos.org/learn/\" target=\"_blank\" rel=\"nofollow\">https://nixos.org/learn/</a>",
+      "time": 1797841915,
+      "resto": 54100002
+    },
+    {
+      "no": 54100204,
+      "now": "12/21/26(Mon)08:40:12",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100203\" class=\"quotelink\">&gt;&gt;54100203</a><br><span class=\"quote\">&gt;NixOS as a first distro</span><br><span class=\"quote\">&gt;it will consume your entire weekend</span><br>More like your entire semester, anon. &amp; don&#039;t forget the &#039;flakes&#039; rabbit hole.",
+      "time": 1797842412,
+      "resto": 54100002
+    },
+    {
+      "no": 54100205,
+      "now": "12/21/26(Mon)09:02:00",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100002\" class=\"quotelink\">&gt;&gt;54100002</a><br>Ubuntu is fine too, you know. &#039;boring&#039; is a feature when you have deadlines.",
+      "time": 1797843720,
+      "resto": 54100002
+    },
+    {
+      "no": 54100206,
+      "now": "12/21/26(Mon)09:15:30",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100205\" class=\"quotelink\">&gt;&gt;54100205</a><br><span class=\"quote\">&gt;Ubuntu is fine</span><br><s>snap PTSD intensifies</s><br>Honestly though, Mint is just Ubuntu without the annoying parts.",
+      "time": 1797844530,
+      "resto": 54100002
+    },
+    {
+      "no": 54100207,
+      "now": "12/21/26(Mon)09:47:18",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100002\" class=\"quotelink\">&gt;&gt;54100002</a><br>Whatever you pick, learn the package manager and keep backups. Report back after a week.",
+      "time": 1797846438,
+      "resto": 54100002
+    }
+  ]
+}

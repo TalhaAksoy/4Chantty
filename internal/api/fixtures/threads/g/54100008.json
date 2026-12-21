@@ -1,0 +1,61 @@
+{
+  "posts": [
+    {
+      "no": 54100008,
+      "now": "12/19/26(Sat)21:00:00",
+      "name": "Anonymous",
+      "com": "Desktop thread: show your wallpaper, bar, and widgets. Keep it clean.<br><span class=\"quote\">&gt;no, a screenshot of a terminal doesn&#039;t count as a rice</span><br>Unless it does.",
+      "time": 1797714000,
+      "resto": 0,
+      "sub": "Share your desktop!",
+      "semantic_url": "share_your_desktop",
+      "filename": "terminal_setup",
+      "ext": ".png",
+      "w": 640,
+      "h": 360,
+      "tn_w": 250,
+      "tn_h": 140,
+      "tim": 1797714000000,
+      "md5": "a5db2765d30ff4f0b5282aac6406d827",
+      "fsize": 11422,
+      "demo_image": "demo4.png",
+      "replies": 3,
+      "images": 2
+    },
+    {
+      "no": 54100801,
+      "now": "12/19/26(Sat)21:09:45",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100008\" class=\"quotelink\">&gt;&gt;54100008 (OP)</a><br>Simple setup: tiling window manager, one dark wallpaper, a top bar with 3 widgets. <s>(I have 14 workspaces and use two)</s>",
+      "time": 1797714585,
+      "resto": 54100008,
+      "spoiler": 1,
+      "filename": "distro_choices",
+      "ext": ".png",
+      "w": 640,
+      "h": 360,
+      "tn_w": 250,
+      "tn_h": 140,
+      "tim": 1797714585000,
+      "md5": "dbf1860ab922353edc28fecb06fa2256",
+      "fsize": 14834,
+      "demo_image": "demo1.png"
+    },
+    {
+      "no": 54100802,
+      "now": "12/19/26(Sat)21:17:30",
+      "name": "Anonymous",
+      "com": "<span class=\"quote\">&gt;one dark wallpaper</span><br>Every thread has the same 5 wallpapers and I fall for it every time.",
+      "time": 1797715050,
+      "resto": 54100008
+    },
+    {
+      "no": 54100803,
+      "now": "12/19/26(Sat)21:25:12",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100802\" class=\"quotelink\">&gt;&gt;54100802</a><br><span class=\"quote\">&gt;same 5 wallpapers</span><br>Share yours then, anon.",
+      "time": 1797715512,
+      "resto": 54100008
+    }
+  ]
+}

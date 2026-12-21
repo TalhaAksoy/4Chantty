@@ -1,0 +1,66 @@
+{
+  "posts": [
+    {
+      "no": 54100003,
+      "now": "12/21/26(Mon)07:05:00",
+      "name": "Anonymous",
+      "com": "Post your terminal setup: emulator, shell, prompt, fonts and the tools you actually use.<br><br><span class=\"quote\">&gt;mine: kitty + zsh + starship + JetBrains Mono</span><br>I try to keep it minimal, but somehow my config keeps growing.",
+      "time": 1797836700,
+      "resto": 0,
+      "sub": "Minimal terminal setup thread",
+      "semantic_url": "minimal_terminal_setup_thread",
+      "filename": "terminal_setup",
+      "ext": ".png",
+      "w": 640,
+      "h": 360,
+      "tn_w": 250,
+      "tn_h": 140,
+      "tim": 1797836700000,
+      "md5": "617e5151322f9d67cadb8aa6bbd543f6",
+      "fsize": 11422,
+      "demo_image": "demo4.png",
+      "replies": 5,
+      "images": 1
+    },
+    {
+      "no": 54100301,
+      "now": "12/21/26(Mon)07:12:33",
+      "name": "Anonymous",
+      "com": "<pre class=\"prettyprint\">setopt autocd<br>bindkey -v<br>PROMPT=&#039;%F{green}%n@%m%f:%F{blue}%~%f$ &#039;</pre><br>Keep your zshrc under 100 lines and you will be fine.",
+      "time": 1797837153,
+      "resto": 54100003
+    },
+    {
+      "no": 54100302,
+      "now": "12/21/26(Mon)07:19:48",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100301\" class=\"quotelink\">&gt;&gt;54100301</a><br><span class=\"quote\">&gt;under 100 lines</span><br>Mine is 900 lines and half of it is commented out experiments from 2023.",
+      "time": 1797837588,
+      "resto": 54100003
+    },
+    {
+      "no": 54100303,
+      "now": "12/21/26(Mon)07:30:02",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100003\" class=\"quotelink\">&gt;&gt;54100003 (OP)</a><br>foot + dash + lf + neovim. Starts in 40ms and stays out of my way.<br><a href=\"https://codeberg.org/dnkl/foot\" target=\"_blank\" rel=\"nofollow\">foot terminal</a>",
+      "time": 1797838202,
+      "resto": 54100003
+    },
+    {
+      "no": 54100304,
+      "now": "12/21/26(Mon)07:44:27",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100303\" class=\"quotelink\">&gt;&gt;54100303</a><br>foot is great until you want tabs. tmux solves that, though. <s>or you learn to live with one window</s>",
+      "time": 1797839067,
+      "resto": 54100003
+    },
+    {
+      "no": 54100305,
+      "now": "12/21/26(Mon)07:58:51",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100003\" class=\"quotelink\">&gt;&gt;54100003 (OP)</a> <a href=\"#p54100303\" class=\"quotelink\">&gt;&gt;54100303</a><br>Alacritty + fish + starship here. The right prompt is all I need.",
+      "time": 1797839931,
+      "resto": 54100003
+    }
+  ]
+}

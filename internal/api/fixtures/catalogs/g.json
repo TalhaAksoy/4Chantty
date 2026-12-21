@@ -1,0 +1,519 @@
+[
+  {
+    "page": 1,
+    "threads": [
+      {
+        "no": 54100001,
+        "now": "12/15/26(Tue)12:00:00",
+        "name": "Anonymous",
+        "com": "Welcome to /g/ - Technology.<br><br><span class=\"quote\">&gt;read the sticky before posting</span><br><span class=\"quote\">&gt;no homework threads outside /wsr/</span><br><br>Useful resources:<br><a href=\"https://www.gnu.org/software/bash/manual/bash.html\" target=\"_blank\" rel=\"nofollow\">GNU Bash manual</a><br><a href=\"https://go.dev/doc/\" target=\"_blank\" rel=\"nofollow\">The Go documentation</a><br><br><span class=\"quote\">&gt;mfw nobody reads this</span><br><s>secret: the sticky is updated every Monday</s>",
+        "time": 1797336000,
+        "resto": 0,
+        "sub": "Technology Sticky",
+        "semantic_url": "technology",
+        "sticky": 1,
+        "replies": 6,
+        "images": 0,
+        "last_replies": [
+          {
+            "no": 54100104,
+            "now": "12/15/26(Tue)14:22:18",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100001\" class=\"quotelink\">&gt;&gt;54100001</a><br><span class=\"quote\">&gt;no homework threads outside /wsr/</span><br>Good, that answers my question.",
+            "time": 1797344538,
+            "resto": 54100001
+          },
+          {
+            "no": 54100105,
+            "now": "12/15/26(Tue)15:47:03",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100102\" class=\"quotelink\">&gt;&gt;54100102</a><br>Found it, thanks. The search actually works if you use it.",
+            "time": 1797349623,
+            "resto": 54100001
+          },
+          {
+            "no": 54100106,
+            "now": "12/16/26(Wed)09:10:00",
+            "name": "Mod",
+            "com": "Reminder: keep it civil &amp; on topic. <s>this is a demo reply from a moderator</s><br><span class=\"quote\">&gt;read the sticky before posting</span>",
+            "time": 1797412200,
+            "resto": 54100001,
+            "capcode": "Mod"
+          }
+        ],
+        "last_modified": 1797412200
+      },
+      {
+        "no": 54100002,
+        "now": "12/21/26(Mon)08:12:00",
+        "name": "Anonymous",
+        "com": "I have an old ThinkPad (T480, 16GB RAM) and I want to daily drive Linux for university. I mostly need a browser, a terminal, LaTeX and maybe Steam.<br><br><span class=\"quote\">&gt;before you ask: yes, I already backed up my files</span><br><br>Which distro should I install? I keep hearing &quot;Mint&quot; and &quot;Fedora&quot;, but Arch is tempting.",
+        "time": 1797840720,
+        "resto": 0,
+        "sub": "Which Linux distro should I install?",
+        "semantic_url": "which_linux_distro_should_i_install",
+        "filename": "distro_choices",
+        "ext": ".png",
+        "w": 640,
+        "h": 360,
+        "tn_w": 250,
+        "tn_h": 140,
+        "tim": 1797840720000,
+        "md5": "8460be97832bf9beb3174f47c6b5e840",
+        "fsize": 14834,
+        "demo_image": "demo1.png",
+        "replies": 7,
+        "images": 1,
+        "last_replies": [
+          {
+            "no": 54100205,
+            "now": "12/21/26(Mon)09:02:00",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100002\" class=\"quotelink\">&gt;&gt;54100002</a><br>Ubuntu is fine too, you know. &#039;boring&#039; is a feature when you have deadlines.",
+            "time": 1797843720,
+            "resto": 54100002
+          },
+          {
+            "no": 54100206,
+            "now": "12/21/26(Mon)09:15:30",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100205\" class=\"quotelink\">&gt;&gt;54100205</a><br><span class=\"quote\">&gt;Ubuntu is fine</span><br><s>snap PTSD intensifies</s><br>Honestly though, Mint is just Ubuntu without the annoying parts.",
+            "time": 1797844530,
+            "resto": 54100002
+          },
+          {
+            "no": 54100207,
+            "now": "12/21/26(Mon)09:47:18",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100002\" class=\"quotelink\">&gt;&gt;54100002</a><br>Whatever you pick, learn the package manager and keep backups. Report back after a week.",
+            "time": 1797846438,
+            "resto": 54100002
+          }
+        ],
+        "last_modified": 1797846438
+      },
+      {
+        "no": 54100003,
+        "now": "12/21/26(Mon)07:05:00",
+        "name": "Anonymous",
+        "com": "Post your terminal setup: emulator, shell, prompt, fonts and the tools you actually use.<br><br><span class=\"quote\">&gt;mine: kitty + zsh + starship + JetBrains Mono</span><br>I try to keep it minimal, but somehow my config keeps growing.",
+        "time": 1797836700,
+        "resto": 0,
+        "sub": "Minimal terminal setup thread",
+        "semantic_url": "minimal_terminal_setup_thread",
+        "filename": "terminal_setup",
+        "ext": ".png",
+        "w": 640,
+        "h": 360,
+        "tn_w": 250,
+        "tn_h": 140,
+        "tim": 1797836700000,
+        "md5": "617e5151322f9d67cadb8aa6bbd543f6",
+        "fsize": 11422,
+        "demo_image": "demo4.png",
+        "replies": 5,
+        "images": 1,
+        "last_replies": [
+          {
+            "no": 54100303,
+            "now": "12/21/26(Mon)07:30:02",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100003\" class=\"quotelink\">&gt;&gt;54100003 (OP)</a><br>foot + dash + lf + neovim. Starts in 40ms and stays out of my way.<br><a href=\"https://codeberg.org/dnkl/foot\" target=\"_blank\" rel=\"nofollow\">foot terminal</a>",
+            "time": 1797838202,
+            "resto": 54100003
+          },
+          {
+            "no": 54100304,
+            "now": "12/21/26(Mon)07:44:27",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100303\" class=\"quotelink\">&gt;&gt;54100303</a><br>foot is great until you want tabs. tmux solves that, though. <s>or you learn to live with one window</s>",
+            "time": 1797839067,
+            "resto": 54100003
+          },
+          {
+            "no": 54100305,
+            "now": "12/21/26(Mon)07:58:51",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100003\" class=\"quotelink\">&gt;&gt;54100003 (OP)</a> <a href=\"#p54100303\" class=\"quotelink\">&gt;&gt;54100303</a><br>Alacritty + fish + starship here. The right prompt is all I need.",
+            "time": 1797839931,
+            "resto": 54100003
+          }
+        ],
+        "last_modified": 1797839931
+      },
+      {
+        "no": 54100004,
+        "now": "12/21/26(Mon)06:40:00",
+        "name": "Anonymous",
+        "com": "I&#039;m trying to write a small generic helper:<br><br><pre class=\"prettyprint\">func Map[T, U any](xs []T, f func(T) U) []U {<br>    out := make([]U, 0, len(xs))<br>    for _, x := range xs {<br>        out = append(out, f(x))<br>    }<br>    return out<br>}</pre><br><br>But when I call Map(nums, func(n int) string { return strconv.Itoa(n) }) the compiler complains it cannot infer U. What am I missing? &#039;any&#039; should be fine, right?",
+        "time": 1797835200,
+        "resto": 0,
+        "sub": "Go generics: why doesn't this compile?",
+        "semantic_url": "go_generics_why_doesnt_this_compile",
+        "replies": 5,
+        "images": 0,
+        "last_replies": [
+          {
+            "no": 54100403,
+            "now": "12/21/26(Mon)06:58:03",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100402\" class=\"quotelink\">&gt;&gt;54100402</a><br>This. Generic methods are not a thing &amp; never were. Use a plain function or a generic type.",
+            "time": 1797836283,
+            "resto": 54100004
+          },
+          {
+            "no": 54100404,
+            "now": "12/21/26(Mon)07:10:35",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100004\" class=\"quotelink\">&gt;&gt;54100004 (OP)</a><br>Works on my machine:<br><pre class=\"prettyprint\">nums := []int{1, 2, 3}<br>out := Map(nums, func(n int) string { return strconv.Itoa(n) })</pre><br>Post the full error &amp; your Go version.",
+            "time": 1797837035,
+            "resto": 54100004
+          },
+          {
+            "no": 54100405,
+            "now": "12/21/26(Mon)07:15:59",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100404\" class=\"quotelink\">&gt;&gt;54100404</a><br><span class=\"quote\">&gt;works on my machine</span><br>Never fails. Also check you&#039;re not importing a package that shadows Map.",
+            "time": 1797837359,
+            "resto": 54100004
+          }
+        ],
+        "last_modified": 1797837359
+      },
+      {
+        "no": 54100005,
+        "now": "12/20/26(Sun)19:22:00",
+        "name": "Anonymous",
+        "com": "Keyboard general: post your board, switches and keycaps.<br><br><span class=\"quote\">&gt;currently typing on a 75% with tactile switches and PBT keycaps</span><br>My wallet says no more group buys. My heart says otherwise.",
+        "time": 1797794520,
+        "resto": 0,
+        "sub": "Mechanical keyboard general",
+        "semantic_url": "mechanical_keyboard_general",
+        "filename": "keyboard_layout",
+        "ext": ".png",
+        "w": 640,
+        "h": 360,
+        "tn_w": 250,
+        "tn_h": 140,
+        "tim": 1797794520000,
+        "md5": "3beb5301f11afd76ec12b46a5df5b4bf",
+        "fsize": 12104,
+        "demo_image": "demo3.png",
+        "replies": 4,
+        "images": 1,
+        "last_replies": [
+          {
+            "no": 54100502,
+            "now": "12/20/26(Sun)19:41:26",
+            "name": "Anonymous",
+            "com": "<span class=\"quote\">&gt;tactile switches</span><br>Ah, a person of culture. What weight?",
+            "time": 1797795686,
+            "resto": 54100005
+          },
+          {
+            "no": 54100503,
+            "now": "12/20/26(Sun)19:55:03",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100502\" class=\"quotelink\">&gt;&gt;54100502</a><br>55g browns, lubed and filmed. <s>yes, I know, browns aren&#039;t tactile</s>",
+            "time": 1797796503,
+            "resto": 54100005
+          },
+          {
+            "no": 54100504,
+            "now": "12/20/26(Sun)20:08:47",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100005\" class=\"quotelink\">&gt;&gt;54100005 (OP)</a><br>Just get a Topre board and be done with it. &amp; remember: <a href=\"https://deskthority.net/wiki/Keyboard_University\" target=\"_blank\" rel=\"nofollow\">Keyboard University</a> is a good read.",
+            "time": 1797797327,
+            "resto": 54100005
+          }
+        ],
+        "last_modified": 1797797327
+      },
+      {
+        "no": 54100006,
+        "now": "12/20/26(Sun)16:05:00",
+        "name": "Anonymous",
+        "com": "What are you self-hosting this month?<br><br><span class=\"quote\">&gt;old office PC + two 8TB drives + 16GB RAM</span><br>Currently running: file sync, a photo library, a password vault &amp; a tiny Go service. Looking for ideas that don&#039;t need a GPU.",
+        "time": 1797782700,
+        "resto": 0,
+        "sub": "Home server / self-hosting thread",
+        "semantic_url": "home_server_selfhosting_thread",
+        "filename": "home_server_rack",
+        "ext": ".png",
+        "w": 640,
+        "h": 360,
+        "tn_w": 250,
+        "tn_h": 140,
+        "tim": 1797782700000,
+        "md5": "488c6230e6ef538462ce5a99e7ea131f",
+        "fsize": 9362,
+        "demo_image": "demo2.png",
+        "replies": 4,
+        "images": 1,
+        "last_replies": [
+          {
+            "no": 54100602,
+            "now": "12/20/26(Sun)16:23:17",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100601\" class=\"quotelink\">&gt;&gt;54100601</a><br>Immich wants a lot of RAM if you enable machine learning. <s>your old office PC will sound like a jet engine</s>",
+            "time": 1797783797,
+            "resto": 54100006
+          },
+          {
+            "no": 54100603,
+            "now": "12/20/26(Sun)16:35:40",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100006\" class=\"quotelink\">&gt;&gt;54100006 (OP)</a><br>Add a local DNS blocker and automated backups.<br><a href=\"https://www.backblaze.com/\" target=\"_blank\" rel=\"nofollow\">offsite backup</a> saved me once. Follow the 3-2-1 rule.",
+            "time": 1797784540,
+            "resto": 54100006
+          },
+          {
+            "no": 54100604,
+            "now": "12/20/26(Sun)16:50:08",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100603\" class=\"quotelink\">&gt;&gt;54100603</a> <a href=\"#p54100006\" class=\"quotelink\">&gt;&gt;54100006 (OP)</a><br><span class=\"quote\">&gt;3-2-1 rule</span><br>This. An unbacked-up server is just a countdown.",
+            "time": 1797785408,
+            "resto": 54100006
+          }
+        ],
+        "last_modified": 1797785408
+      },
+      {
+        "no": 54100007,
+        "now": "12/20/26(Sun)11:30:00",
+        "name": "Anonymous",
+        "com": "My laptop fan ramps up every few seconds even when idle. Temps hover around 50C. Any ideas what to check first?",
+        "time": 1797766200,
+        "resto": 0,
+        "sub": "Laptop fan spins up under light load",
+        "semantic_url": "laptop_fan_spins_up_under_light_load",
+        "replies": 3,
+        "images": 0,
+        "last_replies": [
+          {
+            "no": 54100701,
+            "now": "12/20/26(Sun)11:38:21",
+            "name": "Anonymous",
+            "com": "Check what&#039;s using CPU:<br><pre class=\"prettyprint\">top -b -n1 | head -15</pre><br>Also check for a runaway indexer or a browser tab.",
+            "time": 1797766701,
+            "resto": 54100007
+          },
+          {
+            "no": 54100702,
+            "now": "12/20/26(Sun)11:45:09",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100701\" class=\"quotelink\">&gt;&gt;54100701</a><br>It was a background sync daemon. <span class=\"quote\">&gt;tfw 40% CPU while doing nothing</span>",
+            "time": 1797767109,
+            "resto": 54100007
+          },
+          {
+            "no": 54100703,
+            "now": "12/20/26(Sun)11:59:33",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100007\" class=\"quotelink\">&gt;&gt;54100007 (OP)</a><br>Clean the heatsink &amp; replace the thermal paste if it&#039;s more than two years old. <s>and stop using it on a blanket</s>",
+            "time": 1797767973,
+            "resto": 54100007
+          }
+        ],
+        "last_modified": 1797767973
+      }
+    ]
+  },
+  {
+    "page": 2,
+    "threads": [
+      {
+        "no": 54100008,
+        "now": "12/19/26(Sat)21:00:00",
+        "name": "Anonymous",
+        "com": "Desktop thread: show your wallpaper, bar, and widgets. Keep it clean.<br><span class=\"quote\">&gt;no, a screenshot of a terminal doesn&#039;t count as a rice</span><br>Unless it does.",
+        "time": 1797714000,
+        "resto": 0,
+        "sub": "Share your desktop!",
+        "semantic_url": "share_your_desktop",
+        "filename": "terminal_setup",
+        "ext": ".png",
+        "w": 640,
+        "h": 360,
+        "tn_w": 250,
+        "tn_h": 140,
+        "tim": 1797714000000,
+        "md5": "a5db2765d30ff4f0b5282aac6406d827",
+        "fsize": 11422,
+        "demo_image": "demo4.png",
+        "replies": 3,
+        "images": 2,
+        "last_replies": [
+          {
+            "no": 54100801,
+            "now": "12/19/26(Sat)21:09:45",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100008\" class=\"quotelink\">&gt;&gt;54100008 (OP)</a><br>Simple setup: tiling window manager, one dark wallpaper, a top bar with 3 widgets. <s>(I have 14 workspaces and use two)</s>",
+            "time": 1797714585,
+            "resto": 54100008,
+            "spoiler": 1,
+            "filename": "distro_choices",
+            "ext": ".png",
+            "w": 640,
+            "h": 360,
+            "tn_w": 250,
+            "tn_h": 140,
+            "tim": 1797714585000,
+            "md5": "dbf1860ab922353edc28fecb06fa2256",
+            "fsize": 14834,
+            "demo_image": "demo1.png"
+          },
+          {
+            "no": 54100802,
+            "now": "12/19/26(Sat)21:17:30",
+            "name": "Anonymous",
+            "com": "<span class=\"quote\">&gt;one dark wallpaper</span><br>Every thread has the same 5 wallpapers and I fall for it every time.",
+            "time": 1797715050,
+            "resto": 54100008
+          },
+          {
+            "no": 54100803,
+            "now": "12/19/26(Sat)21:25:12",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100802\" class=\"quotelink\">&gt;&gt;54100802</a><br><span class=\"quote\">&gt;same 5 wallpapers</span><br>Share yours then, anon.",
+            "time": 1797715512,
+            "resto": 54100008
+          }
+        ],
+        "last_modified": 1797715512
+      },
+      {
+        "no": 54100009,
+        "now": "12/19/26(Sat)14:20:00",
+        "name": "Anonymous",
+        "com": "What was your first computer? Mine was a beige tower with a CRT that took ten minutes to warm up and a dial-up modem.",
+        "time": 1797690000,
+        "resto": 0,
+        "sub": "Retro computing nostalgia",
+        "semantic_url": "retro_computing_nostalgia",
+        "replies": 2,
+        "images": 0,
+        "last_replies": [
+          {
+            "no": 54100901,
+            "now": "12/19/26(Sat)14:28:16",
+            "name": "Anonymous",
+            "com": "Family hand-me-down with a 56k modem. <span class=\"quote\">&gt;tfw someone picked up the phone mid-download</span>",
+            "time": 1797690496,
+            "resto": 54100009
+          },
+          {
+            "no": 54100902,
+            "now": "12/19/26(Sat)14:39:50",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100901\" class=\"quotelink\">&gt;&gt;54100901</a><br><span class=\"quote\">&gt;mid-download</span><br>The original download manager: don&#039;t touch the phone. <s>and don&#039;t breathe near it either</s>",
+            "time": 1797691190,
+            "resto": 54100009
+          }
+        ],
+        "last_modified": 1797691190
+      },
+      {
+        "no": 54100010,
+        "now": "12/18/26(Fri)17:45:00",
+        "name": "Anonymous",
+        "com": "Every thread I open says &quot;just use Arch&quot; or &quot;I use Arch btw&quot;. Is it actually good for beginners or is it a meme?",
+        "time": 1797615900,
+        "resto": 0,
+        "sub": "Why does everyone recommend Arch?",
+        "semantic_url": "why_does_everyone_recommend_arch",
+        "replies": 3,
+        "images": 0,
+        "last_replies": [
+          {
+            "no": 54101001,
+            "now": "12/18/26(Fri)17:52:31",
+            "name": "Anonymous",
+            "com": "It&#039;s both. The wiki is excellent &amp; teaches you how your system works. But expect to fix things after updates.",
+            "time": 1797616351,
+            "resto": 54100010
+          },
+          {
+            "no": 54101002,
+            "now": "12/18/26(Fri)18:01:10",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54100010\" class=\"quotelink\">&gt;&gt;54100010 (OP)</a><br><span class=\"quote\">&gt;is it a meme</span><br>Yes. <a href=\"https://wiki.archlinux.org/title/Installation_guide\" target=\"_blank\" rel=\"nofollow\">Read the installation guide</a> and decide for yourself.",
+            "time": 1797616870,
+            "resto": 54100010
+          },
+          {
+            "no": 54101003,
+            "now": "12/18/26(Fri)18:12:44",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54101002\" class=\"quotelink\">&gt;&gt;54101002</a><br>This. If you can follow the guide without copying commands blindly, you are ready.",
+            "time": 1797617564,
+            "resto": 54100010
+          }
+        ],
+        "last_modified": 1797617564
+      },
+      {
+        "no": 54100011,
+        "now": "12/18/26(Fri)10:10:00",
+        "name": "Anonymous",
+        "com": "Woke up, read the news, saw three new frameworks. I just want to render a button. <span class=\"quote\">&gt;why is there a build step for my build step</span>",
+        "time": 1797588600,
+        "resto": 0,
+        "sub": "Web development is a mistake",
+        "semantic_url": "web_development_is_a_mistake",
+        "replies": 2,
+        "images": 0,
+        "last_replies": [
+          {
+            "no": 54101101,
+            "now": "12/18/26(Fri)10:18:22",
+            "name": "Anonymous",
+            "com": "<span class=\"quote\">&gt;three new frameworks</span><br>Skill issue. Try plain HTML &amp; a little CSS. &lt;button&gt; still works.",
+            "time": 1797589102,
+            "resto": 54100011
+          },
+          {
+            "no": 54101102,
+            "now": "12/18/26(Fri)10:27:40",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54101101\" class=\"quotelink\">&gt;&gt;54101101</a><br><span class=\"quote\">&gt;plain HTML</span><br>How dare you suggest something that works &amp; lasts more than six months. <s>(sent from my hydration framework)</s>",
+            "time": 1797589660,
+            "resto": 54100011
+          }
+        ],
+        "last_modified": 1797589660
+      },
+      {
+        "no": 54100012,
+        "now": "12/17/26(Thu)20:15:00",
+        "name": "Anonymous",
+        "com": "Starting university soon. Looking for a note-taking app that works offline, supports Markdown, and syncs between laptop and phone.",
+        "time": 1797538500,
+        "resto": 0,
+        "sub": "Best note-taking app for classes?",
+        "semantic_url": "best_note_taking_app_for_classes",
+        "replies": 2,
+        "images": 0,
+        "last_replies": [
+          {
+            "no": 54101201,
+            "now": "12/17/26(Thu)20:23:05",
+            "name": "Anonymous",
+            "com": "Obsidian with plain Markdown files, or Logseq if you like outlines. Both store text locally, so you can sync with anything.",
+            "time": 1797538985,
+            "resto": 54100012
+          },
+          {
+            "no": 54101202,
+            "now": "12/17/26(Thu)20:31:19",
+            "name": "Anonymous",
+            "com": "<a href=\"#p54101201\" class=\"quotelink\">&gt;&gt;54101201</a><br>Seconding plain Markdown. <span class=\"quote\">&gt;your notes outlive the app when they&#039;re just files</span>",
+            "time": 1797539479,
+            "resto": 54100012
+          }
+        ],
+        "last_modified": 1797539479
+      }
+    ]
+  }
+]

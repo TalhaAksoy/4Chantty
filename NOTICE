@@ -1,0 +1,14 @@
+chantty
+Copyright (c) 2026 Talha Aksoy (TalhaAksoy)
+https://github.com/TalhaAksoy
+
+This project is licensed under the MIT License (see LICENSE).
+
+Attribution requirement: any use, copy, modification, or distribution of
+chantty or of a substantial portion of it must retain the copyright notice
+above, including the name "Talha Aksoy (TalhaAksoy)", and must include the
+LICENSE and this NOTICE file.
+
+Scope: this license and attribution requirement apply only to the chantty
+project itself. Third-party dependencies fetched through Go modules remain
+under their own respective licenses.

@@ -1,0 +1,32 @@
+{
+  "posts": [
+    {
+      "no": 54100009,
+      "now": "12/19/26(Sat)14:20:00",
+      "name": "Anonymous",
+      "com": "What was your first computer? Mine was a beige tower with a CRT that took ten minutes to warm up and a dial-up modem.",
+      "time": 1797690000,
+      "resto": 0,
+      "sub": "Retro computing nostalgia",
+      "semantic_url": "retro_computing_nostalgia",
+      "replies": 2,
+      "images": 0
+    },
+    {
+      "no": 54100901,
+      "now": "12/19/26(Sat)14:28:16",
+      "name": "Anonymous",
+      "com": "Family hand-me-down with a 56k modem. <span class=\"quote\">&gt;tfw someone picked up the phone mid-download</span>",
+      "time": 1797690496,
+      "resto": 54100009
+    },
+    {
+      "no": 54100902,
+      "now": "12/19/26(Sat)14:39:50",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100901\" class=\"quotelink\">&gt;&gt;54100901</a><br><span class=\"quote\">&gt;mid-download</span><br>The original download manager: don&#039;t touch the phone. <s>and don&#039;t breathe near it either</s>",
+      "time": 1797691190,
+      "resto": 54100009
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "posts": [
+    {
+      "no": 54100006,
+      "now": "12/20/26(Sun)16:05:00",
+      "name": "Anonymous",
+      "com": "What are you self-hosting this month?<br><br><span class=\"quote\">&gt;old office PC + two 8TB drives + 16GB RAM</span><br>Currently running: file sync, a photo library, a password vault &amp; a tiny Go service. Looking for ideas that don&#039;t need a GPU.",
+      "time": 1797782700,
+      "resto": 0,
+      "sub": "Home server / self-hosting thread",
+      "semantic_url": "home_server_selfhosting_thread",
+      "filename": "home_server_rack",
+      "ext": ".png",
+      "w": 640,
+      "h": 360,
+      "tn_w": 250,
+      "tn_h": 140,
+      "tim": 1797782700000,
+      "md5": "488c6230e6ef538462ce5a99e7ea131f",
+      "fsize": 9362,
+      "demo_image": "demo2.png",
+      "replies": 4,
+      "images": 1
+    },
+    {
+      "no": 54100601,
+      "now": "12/20/26(Sun)16:14:52",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100006\" class=\"quotelink\">&gt;&gt;54100006 (OP)</a><br>Nextcloud is heavy, try Syncthing for files &amp; Immich for photos. Both run fine on 16GB.",
+      "time": 1797783292,
+      "resto": 54100006
+    },
+    {
+      "no": 54100602,
+      "now": "12/20/26(Sun)16:23:17",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100601\" class=\"quotelink\">&gt;&gt;54100601</a><br>Immich wants a lot of RAM if you enable machine learning. <s>your old office PC will sound like a jet engine</s>",
+      "time": 1797783797,
+      "resto": 54100006
+    },
+    {
+      "no": 54100603,
+      "now": "12/20/26(Sun)16:35:40",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100006\" class=\"quotelink\">&gt;&gt;54100006 (OP)</a><br>Add a local DNS blocker and automated backups.<br><a href=\"https://www.backblaze.com/\" target=\"_blank\" rel=\"nofollow\">offsite backup</a> saved me once. Follow the 3-2-1 rule.",
+      "time": 1797784540,
+      "resto": 54100006
+    },
+    {
+      "no": 54100604,
+      "now": "12/20/26(Sun)16:50:08",
+      "name": "Anonymous",
+      "com": "<a href=\"#p54100603\" class=\"quotelink\">&gt;&gt;54100603</a> <a href=\"#p54100006\" class=\"quotelink\">&gt;&gt;54100006 (OP)</a><br><span class=\"quote\">&gt;3-2-1 rule</span><br>This. An unbacked-up server is just a countdown.",
+      "time": 1797785408,
+      "resto": 54100006
+    }
+  ]
+}
