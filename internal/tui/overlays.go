@@ -8,6 +8,7 @@ import (
 	"github.com/charmbracelet/bubbles/key"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/mattn/go-runewidth"
 
 	"chantty/internal/config"
 	"chantty/internal/media"
@@ -87,7 +88,9 @@ func (m *Model) closeOverlay() {
 
 func (m *Model) openHelp() tea.Cmd {
 	m.overlay = overlayHelp
+	m.helpTab = helpTabCurrent
 	m.renderHelp()
+	m.helpVP.GotoTop()
 	return nil
 }
 
@@ -255,11 +258,33 @@ func (m *Model) renderOverlay() string {
 
 // ---- Help overlay ------------------------------------------------------------------
 
+// helpKeyColumnWidth is the fixed key column (right-aligned) in help rows.
+const (
+	helpKeyColumnWidth   = 12
+	helpColumnGap        = 4
+	helpTwoColumnMinBoxW = 72
+)
+
 type helpGroup struct {
 	Title    string
 	Bindings []key.Binding
 }
 
+// helpCurrentViewTitle names the section matching the active top-level view.
+func (m *Model) helpCurrentViewTitle() string {
+	switch m.view {
+	case viewBoards:
+		return "Board picker"
+	case viewCatalog:
+		return "Catalog"
+	case viewThread:
+		return "Thread"
+	}
+	return "Board picker"
+}
+
+// helpGroups is the full help catalogue generated from the live key map.
+// Shared keys live once in Global; view sections only list view-specific keys.
 func (m *Model) helpGroups() []helpGroup {
 	k := m.keys
 	display := func(helpKey, desc string) key.Binding {
@@ -267,75 +292,244 @@ func (m *Model) helpGroups() []helpGroup {
 		return newBinding(helpKey, desc, "display-only")
 	}
 	return []helpGroup{
-		{"Global", []key.Binding{k.Palette, k.Settings, k.Help, k.Bookmarks, k.Quit}},
-		{"Movement", []key.Binding{k.Down, k.Up, k.Top, k.Bottom, k.HalfPageDown, k.HalfPageUp}},
-		{"Board picker", []key.Binding{k.Search, k.Open, k.Favorite, k.ToggleNSFW, k.Refresh}},
-		{"Catalog", []key.Binding{k.Search, k.Open, k.Sort, k.BookmarksOnly, k.Bookmark, k.Image, k.Refresh, k.Back}},
+		{"Global", []key.Binding{
+			display("j/k", "move / scroll"),
+			display("g/G", "jump to top / bottom"),
+			display("ctrl+d/u", "half page down / up"),
+			k.Search, k.Refresh, k.Back, k.Help, k.Palette, k.Settings, k.Bookmarks, k.Quit,
+		}},
+		{"Board picker", []key.Binding{k.Open, k.Favorite, k.ToggleNSFW}},
+		{"Catalog", []key.Binding{k.Open, k.Sort, k.BookmarksOnly, k.Bookmark, k.Image, k.OpenInBrowser}},
 		{"Thread", []key.Binding{
-			display("enter / l", "links: quotes, replies, external URLs"),
-			k.Backlinks, k.Search, k.NextMatch, k.PrevMatch, k.JumpBack, k.Bookmark,
-			k.ToggleSpoilers, k.Image, k.InlineThumbs, k.OpenExternal, k.Yank, k.Refresh, k.Back,
+			k.Open, k.Backlinks, k.JumpBack, k.NextMatch, k.PrevMatch, k.Bookmark,
+			k.ToggleSpoilers, k.Image, k.InlineThumbs, k.OpenInBrowser, k.Yank,
 		}},
 		{"In-thread search", []key.Binding{
-			k.Search,
-			display("type", "live match on text, No., author, filename"),
+			display("type", "filter matches live"),
 			display("enter", "keep search, return to reading"),
-			k.NextMatch, k.PrevMatch,
-			display("esc", "clear search"),
 		}},
 		{"Link picker", []key.Binding{
-			display("[Quote] / [Reply]", "jump to post (u jumps back)"),
-			display("[Link]", "open external URL with OS handler"),
-			display("1-9 / enter", "activate selected item"),
-			display("j / k", "move selection"),
-			display("esc / q", "close"),
+			display("1-9/enter", "activate selected item"),
+			display("[Quote]", "jump to quoted post (u back)"),
+			display("[Reply]", "jump to reply post"),
+			display("[Link]", "open external URL in browser"),
 		}},
 		{"Image viewer", []key.Binding{
 			display("t", "toggle thumbnail / full image"),
 			k.OpenExternal, k.Yank,
-			display("esc / q", "close"),
 		}},
 		{"Filters", []key.Binding{
-			display(": → Manage filters…", "or Settings → Manage filters…"),
-			display("enter", "add word/subject filter or toggle replies"),
-			display("x / d", "remove the selected filter"),
-			display("esc", "close"),
+			display("enter", "add / toggle / clear"),
+			display("x / d / del", "remove selected filter"),
 		}},
 		{"Settings & prompts", []key.Binding{
-			display("j / k", "select setting"),
-			display("h / l / ← / →", "change value"),
+			display("h/l ←/→", "change value"),
 			display("enter", "cycle / edit / submit"),
-			display("esc", "close / cancel"),
+			display("space", "cycle / toggle"),
 		}},
 		{"Bookmarks overlay", []key.Binding{
 			display("enter", "open thread"),
-			display("x / d", "remove bookmark"),
-			display("esc", "close"),
+			display("x / d / del", "remove bookmark"),
 		}},
 		{"Mouse", []key.Binding{
 			display("wheel", "scroll lists and threads"),
-			display("click", "select (click again to open / follow links)"),
+			display("click", "select / activate row"),
 		}},
 	}
 }
 
-func (m *Model) renderHelp() {
-	innerW := overlayInnerWidth(m.width, 104)
-	m.help.Width = innerW
-	surface := m.styles.Surface
-	var lines []string
-	for _, g := range m.helpGroups() {
-		lines = append(lines, surface.accentBold().Render(g.Title))
-		block := m.help.FullHelpView([][]key.Binding{g.Bindings})
-		for _, ln := range strings.Split(block, "\n") {
-			lines = append(lines, padTo(ln, innerW, surface.plain()))
-		}
-		lines = append(lines, surface.spaces(innerW))
+// helpVisibleGroups returns the groups for the active help tab. The current
+// view is always first and subtly highlighted; shared keys appear once in
+// Global per tab.
+func (m *Model) helpVisibleGroups() []helpGroup {
+	all := m.helpGroups()
+	if len(all) == 0 {
+		return nil
 	}
-	vpH := clampInt(m.bodyHeight-9, 1, 40)
+	global := all[0]
+	rest := all[1:]
+	curTitle := m.helpCurrentViewTitle()
+	curIdx := -1
+	for i, g := range rest {
+		if g.Title == curTitle {
+			curIdx = i
+			break
+		}
+	}
+	out := make([]helpGroup, 0, len(all))
+	if curIdx >= 0 {
+		cur := rest[curIdx]
+		cur.Title = "Current view · " + cur.Title
+		out = append(out, cur)
+	}
+	if m.helpTab == helpTabCurrent {
+		return append(out, global)
+	}
+	out = append(out, global)
+	if m.helpTab == helpTabNavigation {
+		for i, g := range rest {
+			if i == curIdx {
+				continue
+			}
+			if g.Title == "Board picker" || g.Title == "Catalog" || g.Title == "Thread" || g.Title == "In-thread search" {
+				out = append(out, g)
+			}
+		}
+		return out
+	}
+	// All tab: every remaining group in stable order.
+	for i, g := range rest {
+		if i == curIdx {
+			continue
+		}
+		out = append(out, g)
+	}
+	return out
+}
+
+// renderHelpBinding renders one fixed-width, right-aligned key cell with its
+// muted description.
+func (m *Model) renderHelpBinding(b key.Binding, width int) string {
+	surface := m.styles.Surface
+	hk := truncate(b.Help().Key, helpKeyColumnWidth)
+	desc := b.Help().Desc
+	pad := maxInt(0, helpKeyColumnWidth-runewidth.StringWidth(hk))
+	keyText := strings.Repeat(" ", pad) + hk
+	return renderRow(width, surface.plain(),
+		rowPart{keyText, surface.accentBold()},
+		rowPart{"  " + desc, surface.muted()},
+	)
+}
+
+// renderHelpGroup renders one group with a subtle accent title (no heavy
+// full-width bar) and breathing room handled by the caller.
+func (m *Model) renderHelpGroup(g helpGroup, width int, highlight bool) []string {
+	surface := m.styles.Surface
+	title := g.Title
+	titleStyle := surface.accentBold()
+	if highlight {
+		title = "▸ " + title
+		titleStyle = surface.accentBold().Underline(true)
+	}
+	lines := []string{renderRow(width, surface.plain(), rowPart{title, titleStyle})}
+	for _, b := range g.Bindings {
+		lines = append(lines, m.renderHelpBinding(b, width))
+	}
+	return lines
+}
+
+func joinHelpBlocks(blocks [][]string, width int, surface st) []string {
+	var out []string
+	for i, b := range blocks {
+		if i > 0 {
+			out = append(out, surface.spaces(width))
+		}
+		out = append(out, b...)
+	}
+	return out
+}
+
+func joinHelpColumns(left, right []string, colW, gap, innerW int, surface st) []string {
+	h := maxInt(len(left), len(right))
+	blank := surface.spaces(colW)
+	for len(left) < h {
+		left = append(left, blank)
+	}
+	for len(right) < h {
+		right = append(right, blank)
+	}
+	gapLine := surface.spaces(gap)
+	gapLines := make([]string, h)
+	for i := range gapLines {
+		gapLines[i] = gapLine
+	}
+	joined := lipgloss.JoinHorizontal(lipgloss.Top,
+		strings.Join(left, "\n"),
+		strings.Join(gapLines, "\n"),
+		strings.Join(right, "\n"),
+	)
+	lines := strings.Split(joined, "\n")
+	for i := range lines {
+		lines[i] = padTo(lines[i], innerW, surface.plain())
+	}
+	return lines
+}
+
+// helpContentLines lays out the visible help groups in one or two balanced
+// columns (two columns when the overlay box is at least 72 cols wide).
+func (m *Model) helpContentLines() []string {
+	boxW := overlayBoxWidth(m.width, 104)
+	innerW := maxInt(10, boxW-4)
+	surface := m.styles.Surface
+	groups := m.helpVisibleGroups()
+	if len(groups) == 0 {
+		return []string{surface.spaces(innerW)}
+	}
+	singleColumn := func(width int) []string {
+		blocks := make([][]string, len(groups))
+		for i, g := range groups {
+			blocks[i] = m.renderHelpGroup(g, width, i == 0)
+		}
+		return joinHelpBlocks(blocks, width, surface)
+	}
+	if boxW < helpTwoColumnMinBoxW || len(groups) < 2 {
+		return singleColumn(innerW)
+	}
+	colW := (innerW - helpColumnGap) / 2
+	if colW < 20 {
+		return singleColumn(innerW)
+	}
+	blocks := make([][]string, len(groups))
+	heights := make([]int, len(groups))
+	for i, g := range groups {
+		blocks[i] = m.renderHelpGroup(g, colW, i == 0)
+		heights[i] = len(blocks[i])
+	}
+	// Choose a contiguous split minimizing the taller column, preserving
+	// reading order within each column.
+	colHeight := func(from, to int) int {
+		h := 0
+		for i := from; i < to; i++ {
+			if i > from {
+				h++ // blank separator line between groups
+			}
+			h += heights[i]
+		}
+		return h
+	}
+	bestSplit := 1
+	bestMax := -1
+	for split := 1; split < len(groups); split++ {
+		hL := colHeight(0, split)
+		hR := colHeight(split, len(groups))
+		mx := maxInt(hL, hR)
+		if bestMax < 0 || mx < bestMax {
+			bestMax = mx
+			bestSplit = split
+		}
+	}
+	left := joinHelpBlocks(blocks[:bestSplit], colW, surface)
+	right := joinHelpBlocks(blocks[bestSplit:], colW, surface)
+	return joinHelpColumns(left, right, colW, helpColumnGap, innerW, surface)
+}
+
+func (m *Model) renderHelp() {
+	boxW := overlayBoxWidth(m.width, 104)
+	innerW := maxInt(10, boxW-4)
+	lines := m.helpContentLines()
+	vpH := clampInt(m.bodyHeight-8, 1, 40)
 	m.helpVP.Width = innerW
 	m.helpVP.Height = vpH
 	m.helpVP.SetContent(strings.Join(lines, "\n"))
+}
+
+func (m *Model) setHelpTab(tab int) {
+	if tab < helpTabCurrent || tab > helpTabAll {
+		return
+	}
+	m.helpTab = tab
+	m.renderHelp()
+	m.helpVP.GotoTop()
 }
 
 func (m *Model) helpKey(msg tea.KeyMsg) tea.Cmd {
@@ -343,6 +537,16 @@ func (m *Model) helpKey(msg tea.KeyMsg) tea.Cmd {
 	case "esc", "q", "?":
 		m.closeOverlay()
 		return nil
+	case "tab":
+		m.setHelpTab((m.helpTab + 1) % 3)
+	case "shift+tab":
+		m.setHelpTab((m.helpTab + 2) % 3)
+	case "1":
+		m.setHelpTab(helpTabCurrent)
+	case "2":
+		m.setHelpTab(helpTabNavigation)
+	case "3":
+		m.setHelpTab(helpTabAll)
 	case "j", "down":
 		m.helpVP.ScrollDown(1)
 	case "k", "up":
@@ -361,9 +565,34 @@ func (m *Model) helpKey(msg tea.KeyMsg) tea.Cmd {
 	return nil
 }
 
+func (m *Model) renderHelpTabs(innerW int) string {
+	surface := m.styles.Surface
+	tabs := []string{"Current", "Navigation", "All"}
+	parts := []rowPart{{" ", surface.muted()}}
+	for i, label := range tabs {
+		if i > 0 {
+			parts = append(parts, rowPart{"   ", surface.muted()})
+		}
+		txt := fmt.Sprintf("%d %s", i+1, label)
+		if i == m.helpTab {
+			parts = append(parts, rowPart{"▸ " + txt, surface.accentBold().Underline(true)})
+		} else {
+			parts = append(parts, rowPart{txt, surface.muted()})
+		}
+	}
+	return renderRow(innerW, surface.plain(), parts...)
+}
+
 func (m *Model) viewHelpOverlay() string {
 	boxW := overlayBoxWidth(m.width, 104)
-	return m.overlayBox("Help · keybindings", strings.Split(m.helpVP.View(), "\n"), "j/k scroll · g/G top/bottom · Esc close", boxW, nil, m.styles.T.BorderFocus)
+	innerW := maxInt(10, boxW-4)
+	surface := m.styles.Surface
+	lines := []string{
+		m.renderHelpTabs(innerW),
+		surface.spaces(innerW),
+	}
+	lines = append(lines, strings.Split(m.helpVP.View(), "\n")...)
+	return m.overlayBox("Help · keybindings", lines, "Tab view · j/k scroll · Esc close", boxW, nil, m.styles.T.BorderFocus)
 }
 
 func overlayBoxWidth(termWidth, maxW int) int {
@@ -652,9 +881,7 @@ func (m *Model) paletteItemsAll() []paletteItem {
 			Title: "Show help", Keywords: "help keys keybindings ?",
 			Hint: "dynamic keybinding reference",
 			Run: func(m *Model) tea.Cmd {
-				m.overlay = overlayHelp
-				m.renderHelp()
-				return nil
+				return m.openHelp()
 			},
 		},
 		{
@@ -749,6 +976,22 @@ func (m *Model) paletteItemsAll() []paletteItem {
 			Hint: "save state and exit",
 			Run:  func(m *Model) tea.Cmd { return m.quitCmd() },
 		},
+	}
+	switch m.view {
+	case viewThread:
+		items = append(items, paletteItem{
+			Title:    "Open post in browser",
+			Keywords: "browser open url post comment web o",
+			Hint:     "for the selected post (o)",
+			Run:      func(m *Model) tea.Cmd { return m.openSelectedPostInBrowser() },
+		})
+	case viewCatalog:
+		items = append(items, paletteItem{
+			Title:    "Open thread in browser",
+			Keywords: "browser open url thread o",
+			Hint:     "for the selected thread (o)",
+			Run:      func(m *Model) tea.Cmd { return m.openSelectedThreadInBrowser() },
+		})
 	}
 	// Contextual "back" command.
 	backTitle, backHint, backKeywords := "Back to board picker", "leave the catalog", "back return boards catalog"
@@ -1810,31 +2053,32 @@ func (m *Model) openImageForSelectedPost() tea.Cmd {
 	return m.openImageForPost(t.board, t.posts[t.selected])
 }
 
-func (m *Model) openPostExternally(board string, post models.Post) tea.Cmd {
-	if !post.HasImage() {
-		m.setStatus("This post has no image or video attachment", statusInfo)
-		return nil
-	}
-	_, full := m.provider.ImageURLs(board, post)
-	if full == "" {
-		m.setStatus("This post has no image or video attachment", statusInfo)
-		return nil
-	}
-	player := ""
-	label := post.FileName()
-	if post.IsVideo() {
-		player = m.cfg.ExternalPlayer
-	}
-	m.setStatus("Opening "+label+" externally…", statusInfo)
-	return m.openExternalCmd(full, player, label)
+// openURLInBrowser hands a canonical 4chan URL directly to the external
+// opener (openLinkCmd -> ExternalOpener) without fetching or materialising any
+// media file.
+func (m *Model) openURLInBrowser(url string) tea.Cmd {
+	m.setStatus("Opening "+url+" in browser…", statusInfo)
+	return m.openLinkCmd(url, url)
 }
 
-func (m *Model) openSelectedPostExternally() tea.Cmd {
+// openSelectedThreadInBrowser opens the selected catalog thread's canonical
+// 4chan URL in the system browser.
+func (m *Model) openSelectedThreadInBrowser() tea.Cmd {
+	th, ok := m.selectedCatalogThread()
+	if !ok || m.catalog.board == "" {
+		return nil
+	}
+	return m.openURLInBrowser(postURL(m.catalog.board, th.No, th.No))
+}
+
+// openSelectedPostInBrowser opens the selected post's canonical 4chan URL in
+// the system browser (OP -> thread URL, reply -> #p<postNo> fragment).
+func (m *Model) openSelectedPostInBrowser() tea.Cmd {
 	t := &m.thread
 	if !t.loaded || t.selected < 0 || t.selected >= len(t.posts) {
 		return nil
 	}
-	return m.openPostExternally(t.board, t.posts[t.selected])
+	return m.openURLInBrowser(postURL(t.board, t.no, t.posts[t.selected].No))
 }
 
 func (m *Model) onImageLoaded(msg imageLoadedMsg) tea.Cmd {

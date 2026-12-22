@@ -3,6 +3,11 @@
 This reference matches `internal/tui/keys.go` and the handlers in `model.go`,
 `boards.go`, `catalog.go`, `thread.go`, `filters.go` and `overlays.go`. Press
 `?` inside chantty for the same information generated from the live key map.
+The Help overlay opens on the **Current** tab (current view plus shared
+**Global** keys, with the current view highlighted at the top). Use `Tab` /
+`Shift+Tab` or `1`/`2`/`3` to switch between **Current**, **Navigation** and
+**All**; wide terminals use two balanced columns and narrow terminals fall
+back to one column. Footer hint: `Tab view · j/k scroll · Esc close`.
 
 ## Global
 
@@ -56,7 +61,7 @@ Refreshing the board list is available from the Command Palette (`:` →
 | `B` | Toggle bookmarks-only view |
 | `b` | Toggle bookmark on the selected thread |
 | `i` | Open the OP image in the Image Viewer |
-| `o` | Open the OP attachment externally (video player or OS handler) |
+| `o` | Open the selected thread in the system browser (`https://boards.4chan.org/<board>/thread/<threadNo>`) |
 | `r` | Refresh the catalog (respects the 429 Retry-After cooldown) |
 | `h` / `Esc` | Back to the Board Picker (`Esc` clears a kept filter first) |
 
@@ -75,7 +80,7 @@ Refreshing the board list is available from the Command Palette (`:` →
 | `u` / `Backspace` | Jump back in the link-jump history |
 | `i` | Open the selected post's image in the Image Viewer overlay |
 | `I` | Toggle inline thread thumbnails on/off (persisted) |
-| `o` | Open the selected post's image/video externally |
+| `o` | Open the selected post in the system browser (OP: `thread/<no>`; reply: `#p<postNo>`) |
 | `y` | Copy the selected post's 4chan URL to the clipboard (OSC 52) |
 | `b` | Toggle bookmark on this thread |
 | `x` | Reveal/mask spoilers (`<s>` text and spoilered images) |
@@ -84,14 +89,15 @@ Refreshing the board list is available from the Command Palette (`:` →
 
 Thread footer hints are responsive: `enter links`, `i image` and `I thumbs`
 have the highest priority, followed by `R replies`, `u back`, `b bookmark`,
-`x spoilers`, `y copy URL` and `r refresh` as terminal width allows.
+`x spoilers`, `y copy URL`, `o browser` and `r refresh` as terminal width
+allows.
 
 ## Image Overlay (full-size viewer)
 
 | Key | Action |
 | --- | --- |
 | `t` | Toggle thumbnail ↔ full-resolution image (videos always show the thumbnail) |
-| `o` | Open the full image/video externally |
+| `o` | Open the full image/video externally (Image Viewer only; Catalog/Thread `o` opens the browser URL instead) |
 | `y` | Copy the media URL to the clipboard (OSC 52) |
 | `i`, `q` or `Esc` | Close the viewer (cleans up Kitty placements / clears raw protocols) |
 
@@ -128,7 +134,8 @@ filters…**.
 
 Available commands: Switch board, Refresh, Toggle NSFW boards, Toggle spoiler
 reveal, Next theme, all eight `Theme: <name>` entries, Open settings, Open
-bookmarks, Show help, Toggle bookmark, Open image viewer, Toggle inline
+bookmarks, Show help, Toggle bookmark, Open image viewer, Open thread in
+browser (Catalog), Open post in browser (Thread View), Toggle inline
 thumbnails, Cycle inline thumbnail rows, Manage filters…, Toggle filtered
 replies in threads, Add word filter…, Add subject filter…, Clear local filters,
 Go to thread number…, Back to board picker / Back to catalog, Quit chantty.

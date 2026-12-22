@@ -552,7 +552,7 @@ func TestCatalogFooterHintsAndKeys(t *testing.T) {
 	h := newHarness(t, "g")
 	h.boot()
 	view := h.plainView()
-	for _, want := range []string{"enter open", "/ search", "s sort", "b bookmark", "r refresh", "? help"} {
+	for _, want := range []string{"enter open", "/ search", "s sort", "b bookmark", "o browser", "r refresh", "? help"} {
 		if !strings.Contains(view, want) {
 			t.Errorf("catalog footer missing %q", want)
 		}

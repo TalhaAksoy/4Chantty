@@ -336,7 +336,7 @@ def pass_one():
     mark = len(s.buf)
     s.send("?", 0.7)
     t = s.text_since(mark)
-    check("help overlay opens", "Help · keybindings" in t and "Global" in t and "Board picker" in t, t[:300])
+    check("help overlay opens", "Help · keybindings" in t and "Current view" in t and "Global" in t, t[:300])
     s.send("\x1b", 0.6)
     mark = len(s.buf)
     s.send("\x1b", 0.7)

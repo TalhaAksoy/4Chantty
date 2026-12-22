@@ -34,10 +34,7 @@ Screenshots are captured from `chantty --demo` and added to [`assets/`](assets/R
 
 ### Prebuilt release archives
 
-Each `v*` tag publishes `CGO_ENABLED=0` static binaries and `checksums.txt`
-through GitHub Releases. Archives are folder-wrapped: extracting
-`chantty-linux-amd64.tar.gz` yields `chantty-linux-amd64/chantty`, `README.md`,
-`LICENSE` and `NOTICE`.
+Each `v*` tag runs the `Build` workflow, which publishes `CGO_ENABLED=0` static binaries, per-asset `.sha256` files and `checksums.txt` through GitHub Releases (`--latest` for stable tags, `--prerelease` for tags containing a hyphen). Archives are folder-wrapped: extracting `chantty-linux-amd64.tar.gz` yields `chantty-linux-amd64/chantty`, `README.md`, `LICENSE` and `NOTICE`.
 
 | Platform | Archive | Binary inside |
 | --- | --- | --- |
@@ -84,7 +81,8 @@ Or use the Makefile: `make build` (stamps version, commit and UTC build date), `
 ```
 
 - `j`/`k` move, `Enter` opens, `/` searches, `q` quits.
-- In a thread: `Enter` opens the link selector (`[Quote]` / `[Reply]` / `[Link]`), `R` lists replies, `/` searches the thread (`n`/`N` step matches), `i` opens the full image viewer, `I` toggles inline thumbnails, `y` copies the post URL, `x` reveals spoilers, `r` refreshes.
+- `o` opens the selected thread/post in your browser without downloading media (Catalog: thread URL; Thread: OP thread URL or reply `#p<postNo>` URL).
+- In a thread: `Enter` opens the link selector (`[Quote]` / `[Reply]` / `[Link]`), `R` lists replies, `/` searches the thread (`n`/`N` step matches), `i` opens the full image viewer, `I` toggles inline thumbnails, `y` copies the post URL, `x` reveals spoilers, `r` refreshes. (Inside the Image Viewer overlay, `o` still opens the media externally.)
 - `:` command palette · `S` settings · `?` help · `Ctrl+B` bookmarks · `Ctrl+C` quits from anywhere.
 
 Full references: [docs/KEYBINDINGS.md](docs/KEYBINDINGS.md) · [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
@@ -143,7 +141,7 @@ make release-dry  # folder-wrapped archives + checksums.txt in dist/
 make bench        # BenchmarkBuildThreadLines (300-post synthetic thread)
 ```
 
-Default tests and CI are fully offline. The live test is guarded by `//go:build live` and is never run by `go test ./...` or CI. CI (`.github/workflows/ci.yml`) runs gofmt, vet (including live-tag compile), race tests, `CGO_ENABLED=0` cross-builds for Linux/macOS/Windows, and the PTY smoke test on Ubuntu. Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds the five archives plus `checksums.txt` and publishes a GitHub Release.
+Default tests and CI are fully offline. The live test is guarded by `//go:build live` and is never run by `go test ./...` or CI. The single GitHub Actions workflow (`.github/workflows/build.yml`) runs gofmt, vet (including live-tag compile), race tests and the PTY smoke test on Ubuntu, builds `CGO_ENABLED=0` static archives for Linux/macOS/Windows in a matrix, and on a `v*` tag publishes (or updates) a GitHub Release with the five archives, per-asset `.sha256` files and `checksums.txt` (`--latest`, or `--prerelease` when the tag contains a hyphen).
 
 ## Roadmap & license
 

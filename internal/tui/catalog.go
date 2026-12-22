@@ -449,10 +449,8 @@ func (m *Model) updateCatalogKey(msg tea.KeyMsg) tea.Cmd {
 		if th, ok := m.selectedCatalogThread(); ok {
 			return m.openImageForPost(c.board, th.Post)
 		}
-	case key.Matches(msg, k.OpenExternal):
-		if th, ok := m.selectedCatalogThread(); ok {
-			return m.openPostExternally(c.board, th.Post)
-		}
+	case key.Matches(msg, k.OpenInBrowser):
+		return m.openSelectedThreadInBrowser()
 	}
 	return nil
 }

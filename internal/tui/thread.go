@@ -1175,8 +1175,8 @@ func (m *Model) updateThreadKey(msg tea.KeyMsg) tea.Cmd {
 		return m.openImageForSelectedPost()
 	case key.Matches(msg, k.InlineThumbs):
 		return m.toggleInlineThumbnails()
-	case key.Matches(msg, k.OpenExternal):
-		return m.openSelectedPostExternally()
+	case key.Matches(msg, k.OpenInBrowser):
+		return m.openSelectedPostInBrowser()
 	}
 	return nil
 }

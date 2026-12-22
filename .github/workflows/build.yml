@@ -1,0 +1,215 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Format, Vet, Race Tests and PTY Smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Check formatting
+        run: |
+          files="$(gofmt -l .)"
+          if [ -n "$files" ]; then
+            echo "gofmt needed for:"
+            echo "$files"
+            exit 1
+          fi
+          echo "gofmt clean"
+      - name: Vet (including opt-in live test sources)
+        run: |
+          go vet ./...
+          go vet -tags=live ./...
+      - name: Race tests (offline, no -tags=live)
+        run: go test -race -count=1 ./...
+      - name: PTY smoke test (--demo, half blocks + Kitty placeholders)
+        run: |
+          set -eu
+          CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /tmp/chantty-smoke ./cmd/chantty
+          python3 scripts/pty_smoke.py /tmp/chantty-smoke --demo
+
+  build:
+    name: Build (${{ matrix.asset }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - asset: chantty-linux-amd64
+            goos: linux
+            goarch: amd64
+            format: tar.gz
+          - asset: chantty-linux-arm64
+            goos: linux
+            goarch: arm64
+            format: tar.gz
+          - asset: chantty-darwin-arm64
+            goos: darwin
+            goarch: arm64
+            format: tar.gz
+          - asset: chantty-darwin-amd64
+            goos: darwin
+            goarch: amd64
+            format: tar.gz
+          - asset: chantty-windows-amd64
+            goos: windows
+            goarch: amd64
+            format: zip
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build and package artifact
+        shell: bash
+        env:
+          ASSET_NAME: ${{ matrix.asset }}
+          GOOS_TARGET: ${{ matrix.goos }}
+          GOARCH_TARGET: ${{ matrix.goarch }}
+          FORMAT: ${{ matrix.format }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="0.1.0"
+          fi
+          COMMIT="$(git rev-parse --short HEAD)"
+          DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          BIN="chantty"
+          if [[ "$GOOS_TARGET" == "windows" ]]; then
+            BIN="chantty.exe"
+          fi
+          PKG="dist/${ASSET_NAME}"
+          mkdir -p "$PKG"
+          CGO_ENABLED=0 GOOS="$GOOS_TARGET" GOARCH="$GOARCH_TARGET" \
+            go build -trimpath \
+              -ldflags "-s -w -X chantty/internal/version.Version=${VERSION} -X chantty/internal/version.Commit=${COMMIT} -X chantty/internal/version.Date=${DATE}" \
+              -o "${PKG}/${BIN}" ./cmd/chantty
+          cp README.md LICENSE NOTICE "$PKG/"
+          if [[ "$FORMAT" == "zip" ]]; then
+            ASSET="${ASSET_NAME}.zip"
+            (cd dist && zip -qr "../${ASSET}" "${ASSET_NAME}")
+            unzip -l "$ASSET"
+          else
+            ASSET="${ASSET_NAME}.tar.gz"
+            tar -czf "$ASSET" -C dist "$ASSET_NAME"
+            tar -tzvf "$ASSET"
+          fi
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "$ASSET" > "${ASSET}.sha256"
+          else
+            shasum -a 256 "$ASSET" > "${ASSET}.sha256"
+          fi
+          echo "ASSET=$ASSET" >> "$GITHUB_ENV"
+          {
+            echo "### $ASSET"
+            echo
+            echo '```'
+            cat "${ASSET}.sha256"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.asset }}
+          path: |
+            ${{ env.ASSET }}
+            ${{ env.ASSET }}.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [quality, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          pattern: chantty-*
+          merge-multiple: true
+      - name: Build combined checksums.txt
+        run: |
+          set -euo pipefail
+          cd artifacts
+          sha256sum ./*.tar.gz ./*.zip > checksums.txt
+          cat checksums.txt
+      - name: Write release notes
+        run: |
+          cat > release-notes.md <<'NOTES'
+          ## Download
+
+          | Platform | File |
+          |---|---|
+          | Linux x86-64 | `chantty-linux-amd64.tar.gz` |
+          | Linux arm64 | `chantty-linux-arm64.tar.gz` |
+          | macOS Apple Silicon | `chantty-darwin-arm64.tar.gz` |
+          | macOS Intel | `chantty-darwin-amd64.tar.gz` |
+          | Windows x86-64 | `chantty-windows-amd64.zip` |
+
+          Each archive unpacks into a `chantty-<platform>/` folder with the `chantty`
+          (or `chantty.exe`) binary, `README.md`, `LICENSE` and `NOTICE`, and has a
+          matching `.sha256` file. `checksums.txt` covers all five archives.
+
+          ### Install
+
+          ```bash
+          tar -xzf chantty-<platform>.tar.gz
+          cd chantty-<platform>
+          sudo install -m 0755 chantty /usr/local/bin/chantty
+          chantty --demo
+          ```
+
+          On macOS, if Gatekeeper blocks the binary: `xattr -d com.apple.quarantine ./chantty`
+
+          NOTES
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          ASSETS=(artifacts/*.tar.gz artifacts/*.zip artifacts/*.sha256 artifacts/checksums.txt)
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            if [[ "$TAG" == *-* ]]; then
+              CHANNEL=(--prerelease)
+            else
+              CHANNEL=(--latest)
+            fi
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "chantty $TAG" \
+              --notes-file release-notes.md \
+              --generate-notes \
+              "${CHANNEL[@]}" \
+              --verify-tag
+          fi

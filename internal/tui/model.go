@@ -52,6 +52,13 @@ const (
 	overlayFilters
 )
 
+// Help overlay tabs.
+const (
+	helpTabCurrent = iota
+	helpTabNavigation
+	helpTabAll
+)
+
 // promptKind distinguishes what a generic text prompt is for.
 type promptKind int
 
@@ -120,6 +127,7 @@ type Model struct {
 
 	help         help.Model
 	helpVP       viewport.Model
+	helpTab      int // 0 Current, 1 Navigation, 2 All
 	paletteInput textinput.Model
 	paletteItems []paletteItem
 	paletteCur   int
@@ -708,6 +716,13 @@ func (m *Model) onExternalOpened(msg externalOpenedMsg) tea.Cmd {
 		m.setStatus("Could not open "+msg.label+": "+msg.err.Error(), statusErr)
 		return nil
 	}
+	// Browser actions pass the canonical URL as both label and path so the
+	// footer shows a concise "Opened https://…" confirmation. Media/external
+	// link opens keep their descriptive "Opened <label> externally" wording.
+	if msg.label == msg.path && (strings.HasPrefix(msg.path, "https://") || strings.HasPrefix(msg.path, "http://")) {
+		m.setStatus("Opened "+msg.path, statusOK)
+		return nil
+	}
 	m.setStatus("Opened "+msg.label+" externally", statusOK)
 	return nil
 }
@@ -1039,7 +1054,7 @@ func (m *Model) footerHelpItems() []helpItem {
 	if m.overlay != overlayNone {
 		switch m.overlay {
 		case overlayHelp:
-			return []helpItem{{"j/k", "scroll"}, {"g/G", "top/bottom"}, {"esc", "close"}}
+			return []helpItem{{"Tab", "view"}, {"j/k", "scroll"}, {"Esc", "close"}}
 		case overlayPalette:
 			return []helpItem{{"type", "filter"}, {"↑/↓", "select"}, {"enter", "run"}, {"esc", "close"}}
 		case overlaySettings:
@@ -1069,7 +1084,7 @@ func (m *Model) footerHelpItems() []helpItem {
 		if m.catalog.searching {
 			return []helpItem{{"type", "filter"}, {"enter", "apply"}, {"esc", "clear"}}
 		}
-		return []helpItem{{"enter", "open"}, {"/", "search"}, {"s", "sort"}, {"b", "bookmark"}, {"r", "refresh"}, {"?", "help"}}
+		return []helpItem{{"enter", "open"}, {"/", "search"}, {"s", "sort"}, {"b", "bookmark"}, {"o", "browser"}, {"r", "refresh"}, {"?", "help"}}
 	case viewThread:
 		if m.thread.searching {
 			return []helpItem{{"type", "search"}, {"enter", "keep"}, {"esc", "clear"}}
@@ -1078,7 +1093,7 @@ func (m *Model) footerHelpItems() []helpItem {
 		// narrower terminals or when a long status message takes footer space.
 		return []helpItem{
 			{"enter", "links"}, {"i", "image"}, {"I", "thumbs"}, {"R", "replies"}, {"u", "back"},
-			{"b", "bookmark"}, {"x", "spoilers"}, {"y", "copy URL"}, {"r", "refresh"},
+			{"b", "bookmark"}, {"x", "spoilers"}, {"y", "copy URL"}, {"o", "browser"}, {"r", "refresh"},
 		}
 	}
 	return nil

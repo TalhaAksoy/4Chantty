@@ -348,10 +348,13 @@ func TestHelpOverlayIsDynamicAndScrolls(t *testing.T) {
 	if h.m.overlay != overlayHelp {
 		t.Fatalf("overlay = %v, want help", h.m.overlay)
 	}
+	if h.m.helpTab != helpTabCurrent {
+		t.Fatalf("help tab = %d, want Current by default", h.m.helpTab)
+	}
 	view := h.plainView()
-	for _, want := range []string{"Help · keybindings", "Global", "Movement", "Esc close"} {
+	for _, want := range []string{"Help · keybindings", "Current view · Board picker", "Global", "Tab view · j/k scroll · Esc close"} {
 		if !strings.Contains(view, want) {
-			t.Errorf("help overlay missing %q", want)
+			t.Errorf("help overlay missing %q:\n%s", want, view)
 		}
 	}
 	h.assertLayout()
@@ -361,26 +364,37 @@ func TestHelpOverlayIsDynamicAndScrolls(t *testing.T) {
 	for _, g := range h.m.helpGroups() {
 		titles = append(titles, g.Title)
 	}
-	for _, want := range []string{"Global", "Movement", "Board picker", "Catalog", "Thread", "Link picker", "Image viewer", "Settings & prompts", "Bookmarks overlay", "Mouse"} {
+	for _, want := range []string{"Global", "Board picker", "Catalog", "Thread", "In-thread search", "Link picker", "Image viewer", "Settings & prompts", "Bookmarks overlay", "Mouse"} {
 		if !strings.Contains(strings.Join(titles, "|"), want) {
 			t.Errorf("help groups missing section %q", want)
 		}
 	}
 
-	// The full help body is generated from the live key bindings. Render it
-	// at full height once to inspect everything, then restore the viewport.
+	// The All tab exposes every group. Render it at full height once to
+	// inspect everything, then restore the viewport.
+	h.press("3")
+	if h.m.helpTab != helpTabAll {
+		t.Fatalf("help tab after 3 = %d, want All", h.m.helpTab)
+	}
 	fullH := h.m.helpVP.Height
 	h.m.helpVP.Height = 400
 	content := stripANSI(h.m.helpVP.View())
 	h.m.helpVP.Height = fullH
-	for _, want := range []string{"Board picker", "Catalog", "Thread", "Mouse", "In-thread search", "jump back", "bookmark", "spoilers", "links: quotes, replies, external URLs", "copy URL"} {
+	for _, want := range []string{
+		"Global", "Board picker", "Catalog", "Thread", "Mouse", "In-thread search",
+		"open in browser", "jump back", "bookmark", "spoilers", "links", "copy URL",
+	} {
 		if !strings.Contains(content, want) {
 			t.Errorf("help content missing dynamic text %q", want)
 		}
 	}
+	h.press("1")
+	if h.m.helpTab != helpTabCurrent {
+		t.Fatalf("help tab after 1 = %d, want Current", h.m.helpTab)
+	}
+	// Scrolling is testable on the All tab, whose content exceeds the viewport.
+	h.press("3")
 	h.m.helpVP.GotoTop()
-
-	// j/k/g/G and the mouse wheel (not needed here) scroll the help body.
 	if h.m.helpVP.TotalLineCount() <= h.m.helpVP.Height {
 		t.Fatalf("help content too short to test scrolling: %d lines", h.m.helpVP.TotalLineCount())
 	}
@@ -404,12 +418,15 @@ func TestHelpOverlayIsDynamicAndScrolls(t *testing.T) {
 		t.Error("ctrl+d did not scroll help")
 	}
 
-	// ? and esc both close the overlay.
+	// ? and esc both close the overlay; reopening resets to Current at top.
 	h.press("?")
 	if h.m.overlay != overlayNone {
 		t.Fatal("? did not close help")
 	}
 	h.press("?")
+	if h.m.helpTab != helpTabCurrent || h.m.helpVP.YOffset != 0 {
+		t.Fatalf("reopening help did not reset tab/top: tab=%d offset=%d", h.m.helpTab, h.m.helpVP.YOffset)
+	}
 	h.press("esc")
 	if h.m.overlay != overlayNone {
 		t.Fatal("esc did not close help")
@@ -658,36 +675,38 @@ func TestImageOverlayFailureAndVideo(t *testing.T) {
 	}
 	h.press("esc")
 
-	// Opening the selected video straight from the thread view (o) also uses
-	// the configured player.
+	// In Thread View, o now opens the selected post's canonical 4chan URL in
+	// the browser without downloading or opening the attached media (even for
+	// videos and even when an external video player is configured).
 	h.press("o")
 	targets, players = h.opener.calls()
-	if len(targets) != 2 || players[1] != "mpv --fs" {
-		t.Fatalf("thread open calls = %v / %v", targets, players)
+	wantVideoURL := "https://boards.4chan.org/g/thread/900#p901"
+	if len(targets) != 2 || targets[1] != wantVideoURL || players[1] != "" {
+		t.Fatalf("thread o browser calls = %v / %v, want %q with empty player", targets, players, wantVideoURL)
 	}
-	// A non-video post opens with the OS default (empty player), even when an
-	// external video player is configured.
+	if h.m.status != "Opened "+wantVideoURL || h.m.statusK != statusOK {
+		t.Fatalf("thread o status = %q kind=%v", h.m.status, h.m.statusK)
+	}
+	// A non-video reply also opens its #p URL, never the media attachment.
 	h.press("j") // select post 902 (JPEG image)
 	if h.m.thread.posts[h.m.thread.selected].No != 902 {
 		t.Fatalf("selected = %d, want 902", h.m.thread.posts[h.m.thread.selected].No)
 	}
 	h.press("o")
 	targets, players = h.opener.calls()
-	if len(targets) != 3 || players[2] != "" {
-		t.Fatalf("image open calls = %v / %v", targets, players)
+	wantImgURL := "https://boards.4chan.org/g/thread/900#p902"
+	if len(targets) != 3 || targets[2] != wantImgURL || players[2] != "" {
+		t.Fatalf("image reply o browser calls = %v / %v, want %q", targets, players, wantImgURL)
 	}
-	if !strings.HasSuffix(targets[2], "demo-demo3.png") {
-		t.Errorf("image open target = %q, want the embedded demo3.png materialised", targets[2])
+	if h.m.status != "Opened "+wantImgURL || h.m.statusK != statusOK {
+		t.Fatalf("image reply o status = %q kind=%v", h.m.status, h.m.statusK)
 	}
-	if !strings.Contains(h.m.status, "Opened photo.jpg externally") {
-		t.Errorf("status = %q", h.m.status)
-	}
-	// An opener failure is surfaced in the status bar.
+	// An opener failure is surfaced in the status bar with the URL.
 	h.opener.mu.Lock()
 	h.opener.err = errors.New("no handler")
 	h.opener.mu.Unlock()
 	h.press("o")
-	if h.m.statusK != statusErr || !strings.Contains(h.m.status, "no handler") {
+	if h.m.statusK != statusErr || !strings.Contains(h.m.status, "Could not open "+wantImgURL) || !strings.Contains(h.m.status, "no handler") {
 		t.Fatalf("opener error not surfaced: kind=%v status=%q", h.m.statusK, h.m.status)
 	}
 }

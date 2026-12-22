@@ -27,7 +27,12 @@ func osc52Copy(text string, tmux bool) string {
 	return "\x1bPtmux;" + strings.ReplaceAll(seq, "\x1b", "\x1b\x1b") + "\x1b\\"
 }
 
-// postURL returns the canonical 4chan URL of a post in a thread.
+// postURL returns the canonical 4chan URL of a post in a thread. The OP
+// addresses the thread itself; replies add the #p<postNo> fragment.
 func postURL(board string, threadNo, postNo int) string {
-	return "https://boards.4chan.org/" + board + "/thread/" + strconv.Itoa(threadNo) + "#p" + strconv.Itoa(postNo)
+	u := "https://boards.4chan.org/" + board + "/thread/" + strconv.Itoa(threadNo)
+	if postNo != threadNo {
+		u += "#p" + strconv.Itoa(postNo)
+	}
+	return u
 }

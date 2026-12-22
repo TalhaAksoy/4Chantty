@@ -25,6 +25,7 @@ type KeyMap struct {
 	Image          key.Binding
 	InlineThumbs   key.Binding
 	OpenExternal   key.Binding
+	OpenInBrowser  key.Binding
 	JumpBack       key.Binding
 	Backlinks      key.Binding
 	NextMatch      key.Binding
@@ -62,7 +63,8 @@ func DefaultKeyMap() KeyMap {
 		Quit:           newBinding("q", "quit", "q", "ctrl+c"),
 		Image:          newBinding("i", "image", "i"),
 		InlineThumbs:   newBinding("I", "inline thumbs", "I"),
-		OpenExternal:   newBinding("o", "open externally", "o"),
+		OpenExternal:   newBinding("o", "open media externally", "o"),
+		OpenInBrowser:  newBinding("o", "open in browser", "o", "O"),
 		JumpBack:       newBinding("u", "jump back", "u", "backspace"),
 		Backlinks:      newBinding("R", "replies (backlinks)", "R"),
 		NextMatch:      newBinding("n", "next match", "n"),
