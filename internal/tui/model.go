@@ -156,6 +156,9 @@ type Model struct {
 	kittySeq int
 	// quitting suppresses new inline thumbnail work once quitCmd has run.
 	quitting bool
+	// inlineErrStatus is the exact footer status last set for a selected
+	// post's failed inline thumbnail, so moving away can clear it again.
+	inlineErrStatus string
 
 	spinner spinner.Model
 	loading bool
@@ -395,6 +398,12 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	// keep the lazy fetch window in sync without threading commands through
 	// every view helper.
 	if extra := m.afterUpdateInline(); extra != nil {
+		cmd = tea.Batch(cmd, extra)
+	}
+	m.maybeShowResetHint()
+	// A selected post's full inline-load error may need extra footer lines;
+	// reflow the body height after every update so the layout stays exact.
+	if extra := m.syncBodyHeight(); extra != nil {
 		cmd = tea.Batch(cmd, extra)
 	}
 	return model, cmd
@@ -1154,18 +1163,100 @@ func (m *Model) threadSearchFooter(avail int) string {
 	return sb.String()
 }
 
+// inlineErrorFooterLines returns the wrapped footer lines that show the full
+// inline thumbnail load error for the selected post (or after pressing i).
+// nil means the normal single-line footer applies.
+func (m *Model) inlineErrorFooterLines() []string {
+	if m.width <= 0 || m.statusK != statusErr || m.inlineErrStatus == "" || m.status != m.inlineErrStatus {
+		return nil
+	}
+	p := m.styles.Panel
+	st := p.redBold()
+	wrapped := wrapPlainLines(m.status, maxInt(8, m.width-2))
+	lines := make([]string, 0, len(wrapped)+1)
+	for _, l := range wrapped {
+		lines = append(lines, padTo(" "+st.Render(l), m.width, p.plain()))
+	}
+	// Keep a minimal actionable hint at the end of the error block so the
+	// full transport error and the way out stay visible together.
+	hint := " " + p.accentBold().Render("I") + p.plain().Render(" hide thumbs") + p.muted().Render(" · ") +
+		p.accentBold().Render("i") + p.plain().Render(" viewer")
+	lines = append(lines, padTo(hint, m.width, p.plain()))
+	return lines
+}
+
+// footerLineCount reports how many terminal rows the footer currently needs.
+func (m *Model) footerLineCount() int {
+	if lines := m.inlineErrorFooterLines(); len(lines) > 0 {
+		return len(lines)
+	}
+	return 1
+}
+
+// syncBodyHeight keeps bodyHeight in sync with the header (1 row) and the
+// footer (normally 1 row; more when a full inline error is wrapped). It
+// returns a command only when an open image overlay had to be re-rendered for
+// the new body height.
+func (m *Model) syncBodyHeight() tea.Cmd {
+	if m.width <= 0 || m.height <= 0 {
+		return nil
+	}
+	h := m.height - 1 - m.footerLineCount()
+	if h < 1 {
+		h = 1
+	}
+	if h == m.bodyHeight {
+		return nil
+	}
+	m.bodyHeight = h
+	m.boards.vp.Height = h
+	m.catalog.vp.Height = h
+	m.thread.vp.Height = h
+	m.helpVP.Height = clampInt(h-2, 3, 40)
+	if m.boards.loaded || len(m.boards.all) > 0 {
+		m.renderBoards()
+		m.scrollBoardCursorIntoView()
+	}
+	if m.catalog.board != "" {
+		m.renderCatalog()
+		m.scrollCatalogCursorIntoView()
+	}
+	if m.thread.loaded || len(m.thread.posts) > 0 || m.thread.notFound {
+		m.renderThread()
+		m.scrollThreadToSelected(false)
+	}
+	if m.overlay == overlayImage {
+		if cmd := m.rerenderImage(); cmd != nil {
+			return cmd
+		}
+	}
+	return nil
+}
+
 func (m *Model) renderFooter() string {
 	p := m.styles.Panel
 	if m.width <= 0 {
 		return ""
+	}
+	if lines := m.inlineErrorFooterLines(); len(lines) > 0 {
+		return strings.Join(lines, "\n")
 	}
 	if m.status == "" {
 		return " " + m.footerLeft(maxInt(0, m.width-2)) + p.plain().Render(" ")
 	}
 	status := m.status
 	statusW := runewidth.StringWidth(status) + 2
-	if statusW > m.width-12 {
-		status = truncate(status, maxInt(0, m.width-14))
+	// Long error messages (for example full media transport errors) may use
+	// the full footer width and hide the key hints instead of being cut at
+	// width-14, so the underlying cause stays readable.
+	limit := m.width - 12
+	maxText := m.width - 14
+	if m.statusK == statusErr {
+		limit = m.width - 1
+		maxText = m.width - 3
+	}
+	if statusW > limit {
+		status = truncate(status, maxInt(0, maxText))
 		statusW = runewidth.StringWidth(status) + 2
 	}
 	var st lipgloss.Style
@@ -1217,10 +1308,20 @@ func (m *Model) fitLines(lines []string) string {
 	}
 	out := make([]string, m.bodyHeight)
 	fill := m.styles.Body.plain()
+	blank := fill.Render(strings.Repeat(" ", m.width))
 	for i := 0; i < m.bodyHeight; i++ {
 		var ln string
 		if i < len(lines) {
 			ln = lines[i]
+		}
+		// Viewports pad short content with plain unstyled spaces. Re-fill
+		// whitespace-only rows with the theme's Body background so trailing
+		// rows match populated rows (important on semi-transparent terminals).
+		// Raw graphics lines (sixel/iTerm2) contain ESC bytes and never match
+		// this check, so they are kept verbatim.
+		if strings.TrimSpace(ln) == "" {
+			out[i] = blank
+			continue
 		}
 		if lipgloss.Width(ln) > m.width {
 			ln = truncateStyled(ln, m.width)

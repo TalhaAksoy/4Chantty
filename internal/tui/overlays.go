@@ -1756,6 +1756,12 @@ func (m *Model) resolvedProtocolIsRaw() bool {
 }
 
 func (m *Model) openImageForPost(board string, post models.Post) tea.Cmd {
+	// Pressing i on a post whose inline thumbnail failed surfaces the full
+	// underlying error in the footer as well as retrying inside the overlay.
+	if ent := m.thread.inline[post.No]; ent != nil && ent.phase == inlineFailed && m.view == viewThread {
+		m.setStatus(ent.errText, statusErr)
+		m.inlineErrStatus = ent.errText
+	}
 	thumb, full := m.provider.ImageURLs(board, post)
 	if thumb == "" && full == "" {
 		m.setStatus("This post has no image or video attachment", statusInfo)
@@ -1988,7 +1994,11 @@ func (m *Model) viewImageOverlay() string {
 		lines = append(lines, renderRow(innerW, surface.plain(),
 			rowPart{"  " + m.spinner.View() + " Rendering with " + string(m.media.Protocol(m.cfg.ImageProtocol)) + "…", surface.muted()}))
 	case imgStateFailed:
-		lines = append(lines, renderRow(innerW, surface.plain(), rowPart{"  Could not load image: " + ov.errText, surface.red()}))
+		// Word-wrap the full transport error so long URLs/reset reasons are
+		// never cut off at the right border of the overlay.
+		for _, l := range wrapPlainLines("Could not load image: "+ov.errText, maxInt(8, innerW-4)) {
+			lines = append(lines, renderRow(innerW, surface.plain(), rowPart{"  " + l, surface.red()}))
+		}
 		lines = append(lines, renderRow(innerW, surface.plain(), rowPart{"  Press o to try opening it externally, or Esc to close.", surface.muted()}))
 		lines = append(lines, renderRow(innerW, surface.plain(), rowPart{"  (Adjust image_protocol in Settings if the format is unsupported.)", surface.muted()}))
 	case imgStateReady:

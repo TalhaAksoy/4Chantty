@@ -137,7 +137,7 @@ func run(args []string) int {
 	if *demo {
 		provider = api.NewDemoProvider()
 	} else {
-		provider = api.NewLiveProvider(api.LiveOptions{})
+		provider = api.NewLiveProvider(api.LiveOptions{ImageBaseURL: cfg.Media.ImageBaseURL})
 	}
 
 	// Media cache lives under the OS cache directory.

@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -52,6 +53,10 @@ const (
 	DefaultInlineThumbRows = 6
 )
 
+// DefaultImageBaseURL is the 4chan media CDN used when [media] image_base_url
+// is empty or invalid.
+const DefaultImageBaseURL = "https://i.4cdn.org"
+
 // MediaConfig holds the [media] section of config.toml.
 type MediaConfig struct {
 	// PreferThumbnail fetches the fast 4chan thumbnail (s.jpg) first when the
@@ -63,6 +68,10 @@ type MediaConfig struct {
 	// InlineThumbRows is the height of the reserved inline thumbnail box in
 	// terminal cells, clamped to 4..12.
 	InlineThumbRows int `toml:"inline_thumb_rows"`
+	// ImageBaseURL is the base URL for 4chan media (thumbnails and full-size
+	// files). Empty or invalid values fall back to DefaultImageBaseURL; point
+	// it at a local proxy/mirror when i.4cdn.org is unreachable.
+	ImageBaseURL string `toml:"image_base_url"`
 }
 
 // Config is the persisted user configuration. Fields added after Sprint 1
@@ -95,6 +104,7 @@ func Default() Config {
 			PreferThumbnail:  true,
 			InlineThumbnails: true,
 			InlineThumbRows:  DefaultInlineThumbRows,
+			ImageBaseURL:     DefaultImageBaseURL,
 		},
 	}
 }
@@ -143,6 +153,21 @@ func (c *Config) Normalize() {
 	if c.Media.InlineThumbRows > MaxInlineThumbRows {
 		c.Media.InlineThumbRows = MaxInlineThumbRows
 	}
+	c.Media.ImageBaseURL = normalizeImageBaseURL(c.Media.ImageBaseURL)
+}
+
+// normalizeImageBaseURL trims whitespace/trailing slashes and requires a plain
+// http(s) base URL; anything else falls back to the public 4chan CDN.
+func normalizeImageBaseURL(raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return DefaultImageBaseURL
+	}
+	u, err := url.Parse(s)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" {
+		return DefaultImageBaseURL
+	}
+	return strings.TrimRight(s, "/")
 }
 
 // Dir returns the OS-appropriate chantty config directory

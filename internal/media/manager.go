@@ -14,17 +14,21 @@ import (
 	_ "image/png"
 	"io"
 	"io/fs"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"path"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	_ "golang.org/x/image/webp" // register the WebP decoder
+	"golang.org/x/net/http/httpproxy"
 
 	"chantty/internal/version"
 )
@@ -115,7 +119,7 @@ func NewManager(opts Options) *Manager {
 		}
 	}
 	if m.client == nil {
-		m.client = &http.Client{Timeout: 60 * time.Second}
+		m.client = &http.Client{Timeout: 60 * time.Second, Transport: defaultTransport()}
 	}
 	if m.userAgent == "" {
 		m.userAgent = version.UserAgent()
@@ -137,6 +141,89 @@ func NewManager(opts Options) *Manager {
 		m.opener = NewExecOpener(goos)
 	}
 	return m
+}
+
+// defaultTransport returns a clone of Go's default transport that resolves
+// proxies per request. proxyFromEnvironment mirrors http.ProxyFromEnvironment
+// (HTTP_PROXY/HTTPS_PROXY plus NO_PROXY and loopback bypass) and adds the
+// ALL_PROXY/all_proxy fallback used by many CLI tools, including socks5://.
+func defaultTransport() *http.Transport {
+	var tr *http.Transport
+	if base, ok := http.DefaultTransport.(*http.Transport); ok {
+		tr = base.Clone()
+	} else {
+		tr = &http.Transport{}
+	}
+	tr.Proxy = proxyFromEnvironment
+	return tr
+}
+
+func firstEnv(names ...string) string {
+	for _, name := range names {
+		if v := strings.TrimSpace(os.Getenv(name)); v != "" {
+			return v
+		}
+	}
+	return ""
+}
+
+func proxyFromEnvironment(req *http.Request) (*url.URL, error) {
+	httpProxy := firstEnv("HTTP_PROXY", "http_proxy")
+	httpsProxy := firstEnv("HTTPS_PROXY", "https_proxy")
+	if allProxy := firstEnv("ALL_PROXY", "all_proxy"); allProxy != "" {
+		if httpProxy == "" {
+			httpProxy = allProxy
+		}
+		if httpsProxy == "" {
+			httpsProxy = allProxy
+		}
+	}
+	cfg := httpproxy.Config{
+		HTTPProxy:  httpProxy,
+		HTTPSProxy: httpsProxy,
+		NoProxy:    firstEnv("NO_PROXY", "no_proxy"),
+		CGI:        os.Getenv("REQUEST_METHOD") != "",
+	}
+	return cfg.ProxyFunc()(req.URL)
+}
+
+// HTTPStatusError reports a non-200 media response (for example HTTP 403 or
+// 404 from the image CDN). It is exported so the TUI can show a compact label
+// such as "HTTP 403" while the full error stays available for the footer.
+type HTTPStatusError struct {
+	URL        string
+	StatusCode int
+	Status     string
+}
+
+func (e *HTTPStatusError) Error() string {
+	return fmt.Sprintf("media: GET %s: unexpected status %s", e.URL, e.Status)
+}
+
+// FailureLabel classifies a media load error into the short label shown in an
+// inline thumbnail box: "conn reset", "timeout", "HTTP <code>" or "load err".
+func FailureLabel(err error) string {
+	if err == nil {
+		return ""
+	}
+	var statusErr *HTTPStatusError
+	if errors.As(err, &statusErr) && statusErr.StatusCode > 0 {
+		return "HTTP " + strconv.Itoa(statusErr.StatusCode)
+	}
+	msg := strings.ToLower(err.Error())
+	if errors.Is(err, syscall.ECONNRESET) || errors.Is(err, syscall.ECONNABORTED) || errors.Is(err, syscall.EPIPE) ||
+		strings.Contains(msg, "connection reset") || strings.Contains(msg, "broken pipe") {
+		return "conn reset"
+	}
+	var netErr net.Error
+	if errors.As(err, &netErr) && netErr.Timeout() {
+		return "timeout"
+	}
+	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, os.ErrDeadlineExceeded) ||
+		strings.Contains(msg, "timeout") || strings.Contains(msg, "timed out") {
+		return "timeout"
+	}
+	return "load err"
 }
 
 // CacheDir returns the directory used for the disk cache.
@@ -216,7 +303,9 @@ func (m *Manager) loadUncached(ctx context.Context, rawURL string) (*Image, erro
 		if img, derr := imageFromData(rawURL, data, false); derr == nil {
 			return img, nil
 		}
-		// Corrupt cache entry: fall through and refetch.
+		// Corrupt cache entry: remove it and fall through to refetch. Failed
+		// downloads are never written, so a bad file cannot mask future tries.
+		_ = os.Remove(diskPath)
 	}
 
 	data, err := m.download(ctx, rawURL, m.maxBytes)
@@ -294,33 +383,101 @@ func (m *Manager) OpenExternal(ctx context.Context, rawURL, player string) (stri
 	return local, nil
 }
 
-// download fetches rawURL with the chantty User-Agent and a hard size cap.
+// download fetches rawURL with the chantty User-Agent, a clean Accept header
+// (never a Referer) and a hard size cap. Transient GET failures are retried at
+// most once; persistent resets/timeouts surface the final error immediately.
 func (m *Manager) download(ctx context.Context, rawURL string, maxBytes int64) ([]byte, error) {
+	const maxAttempts = 2
+	const retryDelay = 100 * time.Millisecond
+	var lastErr error
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		data, retryable, err := m.downloadOnce(ctx, rawURL, maxBytes)
+		if err == nil {
+			return data, nil
+		}
+		lastErr = err
+		if !retryable || attempt == maxAttempts || ctx.Err() != nil {
+			break
+		}
+		timer := time.NewTimer(retryDelay)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return nil, lastErr
+		case <-timer.C:
+		}
+	}
+	return nil, lastErr
+}
+
+func (m *Manager) downloadOnce(ctx context.Context, rawURL string, maxBytes int64) ([]byte, bool, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
-		return nil, fmt.Errorf("media: build request %s: %w", rawURL, err)
+		return nil, false, fmt.Errorf("media: build request %s: %w", rawURL, err)
 	}
 	req.Header.Set("User-Agent", m.userAgent)
-	req.Header.Set("Accept", "image/*,video/*;q=0.8,*/*;q=0.5")
+	req.Header.Set("Accept", "image/*,*/*;q=0.8")
+	req.Header.Del("Referer")
 	resp, err := m.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("media: GET %s: %w", rawURL, err)
+		retryable := isRetryableDownloadError(err)
+		// Unwrap *url.Error so the error text does not repeat the URL twice
+		// (keeping the full transport error readable in the footer/overlay).
+		var ue *url.Error
+		if errors.As(err, &ue) && ue.Err != nil {
+			err = ue.Err
+		}
+		return nil, retryable, fmt.Errorf("media: GET %s: %w", rawURL, err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("media: GET %s: unexpected status %s", rawURL, resp.Status)
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
+		return nil, isRetryableStatus(resp.StatusCode), &HTTPStatusError{
+			URL:        rawURL,
+			StatusCode: resp.StatusCode,
+			Status:     resp.Status,
+		}
 	}
 	data, err := io.ReadAll(io.LimitReader(resp.Body, maxBytes+1))
 	if err != nil {
-		return nil, fmt.Errorf("media: read %s: %w", rawURL, err)
+		return nil, isRetryableDownloadError(err), fmt.Errorf("media: read %s: %w", rawURL, err)
 	}
 	if int64(len(data)) > maxBytes {
-		return nil, fmt.Errorf("media: %s exceeds the %d byte limit", rawURL, maxBytes)
+		return nil, false, fmt.Errorf("media: %s exceeds the %d byte limit", rawURL, maxBytes)
 	}
 	if len(data) == 0 {
-		return nil, fmt.Errorf("media: %s is empty", rawURL)
+		return nil, false, fmt.Errorf("media: %s is empty", rawURL)
 	}
-	return data, nil
+	return data, false, nil
+}
+
+// isRetryableDownloadError reports whether a failed media GET is worth one
+// safe retry. Context cancellation is never retried; resets/timeouts and
+// temporary network errors get exactly one retry (see download).
+func isRetryableDownloadError(err error) bool {
+	if err == nil || errors.Is(err, context.Canceled) {
+		return false
+	}
+	if errors.Is(err, syscall.ECONNRESET) || errors.Is(err, syscall.ECONNABORTED) || errors.Is(err, syscall.EPIPE) ||
+		errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, context.DeadlineExceeded) {
+		return true
+	}
+	var netErr net.Error
+	if errors.As(err, &netErr) && (netErr.Timeout() || netErr.Temporary()) {
+		return true
+	}
+	return false
+}
+
+// isRetryableStatus reports transient media CDN status codes that are safe to
+// retry once for an idempotent GET. Client errors such as 403/404 are final.
+func isRetryableStatus(code int) bool {
+	switch code {
+	case http.StatusRequestTimeout, http.StatusTooEarly, http.StatusTooManyRequests,
+		http.StatusInternalServerError, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		return true
+	}
+	return false
 }
 
 // diskPath maps a URL to its cache file name (hash + safe extension).

@@ -101,8 +101,9 @@ BenchmarkBuildThreadLines -benchmem ./internal/tui`:
 | `thumbnails-on/cached` | 12.2 ms | 3.47 MB | 130,053 |
 
 Takeaways: the wrap cache cuts rebuild time by ~3× and allocations by ~3×;
-inline thumbnail boxes add roughly 1.5–2 ms and ~0.4 MB per full 300-post
-rebuild (constant 6-row boxes, no image bytes in the frame for half blocks).
-Most of the remaining cached cost is per-post header/row construction — the
-motivation for the full post-block cache above. Numbers are single-machine
-samples; re-run `make bench` locally before optimizing.
+inline thumbnail boxes add ~3.73 ms cold / ~1.22 ms cached (and ~0.41 MB) per
+full 300-post rebuild over the thumbnails-off variant (constant 6-row boxes,
+no image bytes in the frame for half blocks). Most of the remaining cached
+cost is per-post header/row construction — the motivation for the full
+post-block cache above. Numbers are single-machine samples; re-run `make
+bench` locally before optimizing.

@@ -39,6 +39,7 @@ filter_replies = false         # collapse replies matching local filters inside 
 prefer_thumbnail = true        # full image viewer opens the s.jpg thumbnail first; "t" switches to full
 inline_thumbnails = true       # lazy inline thumbnails for visible image posts in Thread View ("I" toggles)
 inline_thumb_rows = 6          # reserved inline box height, clamped to 4-12 (width is 3 x rows)
+image_base_url = "https://i.4cdn.org"  # media CDN base; change to a local proxy/mirror if needed
 ```
 
 ### Fields
@@ -55,6 +56,7 @@ inline_thumb_rows = 6          # reserved inline box height, clamped to 4-12 (wi
 | `[media] prefer_thumbnail` | `true` | Still images in live mode open `…s.jpg` first; `t` loads full resolution on demand. Embedded demo thumbnails equal the full image, so demo images open full. Videos always show their thumbnail. |
 | `[media] inline_thumbnails` | `true` | Reserves a fixed thumbnail box for image posts in Thread View and lazily loads thumbnails for visible posts (plus one post of buffer). Quick toggle: `I` in a thread. Setting `image_protocol = "disabled"` also disables inline boxes (text-only metadata). |
 | `[media] inline_thumb_rows` | `6` | Height of the reserved inline box in terminal cells, clamped to 4–12 (`0`/unset → 6). Width is `3 × rows` cells (18×6 by default). Changing it re-renders visible thumbnails. |
+| `[media] image_base_url` | `https://i.4cdn.org` | Base URL used to build media URLs (`<base>/<board>/<tim>s.jpg` and full files). Must be `http://` or `https://` with a host; trailing slashes are trimmed and empty/invalid values fall back to the default. Useful for pointing media at a local caching proxy or mirror when the public CDN is blocked. |
 
 Invalid values are repaired on load/save (unknown theme → `dark`, unknown
 protocol → `auto`, unknown sort → `bump`, out-of-range rows clamped 4–12).
@@ -83,6 +85,50 @@ half-written.
     because raw pixel graphics are unsafe in a scrolling multi-post viewport.
     The full-screen Image Viewer (`i`) still uses iTerm2/sixel.
   - `disabled`: no inline boxes or fetches; the `File:` metadata line remains.
+- **Failed thumbnails:** posts without image metadata simply keep the `File:`
+  line (when present) and never show a thumbnail box. For posts with image
+  metadata (`tim`), a failed load shows a short cause label inside the box —
+  `conn reset`, `timeout`, `HTTP 403` (or the returned status), or `load err` —
+  instead of a generic "no thumbnail". Selecting that post displays the full
+  underlying error in the footer; pressing `i` also retries it in the viewer,
+  where the full error is word-wrapped across lines. Failed loads are never
+  cached (neither in memory nor on disk), and pressing `r` or re-entering the
+  thread retries failed thumbnails automatically.
+
+### Media downloads, proxies & mirrors
+
+Media requests (`i.4cdn.org` thumbnails/full files or embedded demo images)
+never use the `a.4cdn.org` JSON limiter. Downloads send
+`User-Agent: chantty/<version>`, `Accept: image/*,*/*;q=0.8`, and no `Referer`.
+Each request has a 45-second download timeout with one safe retry for
+transient failures (timeouts, temporary network errors, resets, 408/429/5xx);
+persistent resets/errors return immediately after that single retry.
+
+The media HTTP client uses Go's environment proxy rules, including SOCKS5:
+
+| Variable | Effect |
+| --- | --- |
+| `HTTP_PROXY` / `http_proxy` | Proxy for `http://` media URLs. |
+| `HTTPS_PROXY` / `https_proxy` | Proxy for `https://` media URLs (e.g. `https://i.4cdn.org`). |
+| `ALL_PROXY` / `all_proxy` | Fallback for either scheme when the scheme-specific variable is unset. Supports `socks5://` and `socks5h://` proxies. |
+| `NO_PROXY` / `no_proxy` | Comma-separated hosts/domains/CIDRs that bypass proxying (loopback is always bypassed). |
+
+Scheme-specific variables take precedence over `ALL_PROXY`. Example:
+
+```sh
+HTTPS_PROXY=socks5h://127.0.0.1:1080 ./chantty --board vr
+```
+
+If you run a local caching proxy or mirror for 4chan media, you can also point
+chantty directly at it without setting process-wide proxy variables:
+
+```toml
+[media]
+image_base_url = "http://127.0.0.1:8080/i"
+```
+
+The JSON API (`a.4cdn.org`) is unaffected by `image_base_url`; it always talks
+to `https://a.4cdn.org` through the 1 req/sec limiter.
 
 ## `library.toml`
 
@@ -164,6 +210,12 @@ Supported image formats: PNG, JPEG, GIF (first frame), WebP — all pure Go
 
 ### Kitty not showing images?
 
+- **Warp:** Warp supports Kitty/iTerm2 graphics for the full-screen `i` overlay
+  but does not implement Kitty `U=1` Unicode Placeholders, which inline thread
+  thumbnails use. Use `halfblocks` for inline thumbnails — for example set
+  `image_protocol = "iterm2"` (inline thumbnails automatically fall back to
+  `halfblocks`, while the `i` overlay uses iTerm2), or set
+  `image_protocol = "halfblocks"` for half blocks everywhere.
 - Unicode Placeholders require **kitty ≥ 0.28**, or a compatible terminal such
   as Ghostty or WezTerm. Older kitty builds may show placeholder cells without
   pixels; set `image_protocol = "halfblocks"` explicitly.

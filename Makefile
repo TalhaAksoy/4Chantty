@@ -44,7 +44,7 @@ race: ## Run the test suite with the race detector
 
 vet: ## Run go vet, including a compile check of the opt-in live tests
 	$(GO) vet ./...
-	$(GO) vet -tags=live ./internal/api
+	$(GO) vet -tags=live ./...
 	@echo "go vet clean"
 
 fmt: ## Verify gofmt formatting (fails and lists files if not clean)
@@ -59,8 +59,8 @@ smoke: ## Build a temporary binary and run the end-to-end PTY smoke test (--demo
 	CGO_ENABLED=0 $(GO) build -trimpath -ldflags "$(LDFLAGS)" -o "$$tmp/$(BINARY)" ./cmd/chantty; \
 	$(PYTHON) scripts/pty_smoke.py "$$tmp/$(BINARY)" --demo
 
-live-test: ## Opt-in live 4chan read test (4 rate-limited requests; not for CI)
-	$(GO) test -tags=live -v ./internal/api
+live-test: ## Opt-in live 4chan API + real s.jpg thumbnail test (not for CI)
+	$(GO) test -tags=live -v ./internal/api ./internal/media
 
 release-dry: ## Build folder-wrapped cross-platform archives + checksums.txt into dist/
 	VERSION="$(VERSION)" COMMIT="$(strip $(COMMIT))" DATE="$(DATE)" bash scripts/package.sh dist

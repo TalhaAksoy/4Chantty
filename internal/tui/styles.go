@@ -121,6 +121,51 @@ func truncate(s string, width int) string {
 	return runewidth.Truncate(s, width, ellipsis)
 }
 
+// wrapPlainLines word-wraps plain text into lines of at most width cells,
+// splitting overlong words/URLs by cell width. It is used for overlay error
+// messages that must never be truncated on one line.
+func wrapPlainLines(text string, width int) []string {
+	if width < 4 {
+		width = 4
+	}
+	var out []string
+	for _, para := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n") {
+		var cur strings.Builder
+		curW := 0
+		flush := func() {
+			out = append(out, cur.String())
+			cur.Reset()
+			curW = 0
+		}
+		for _, word := range strings.Fields(para) {
+			ww := runewidth.StringWidth(word)
+			if ww > width {
+				if curW > 0 {
+					flush()
+				}
+				for _, chunk := range hardChunks(word, width) {
+					out = append(out, chunk)
+				}
+				continue
+			}
+			if curW > 0 && curW+1+ww > width {
+				flush()
+			}
+			if curW > 0 {
+				cur.WriteString(" ")
+				curW++
+			}
+			cur.WriteString(word)
+			curW += ww
+		}
+		flush()
+	}
+	if len(out) == 0 {
+		return []string{""}
+	}
+	return out
+}
+
 // padTo appends background-colored spaces until s spans width cells.
 // s may already contain ANSI sequences; lipgloss.Width measures them.
 func padTo(s string, width int, fill lipgloss.Style) string {

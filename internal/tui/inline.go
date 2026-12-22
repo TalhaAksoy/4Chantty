@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"errors"
 	"sort"
 	"strings"
 	"time"
@@ -97,7 +98,112 @@ type inlineThumb struct {
 
 	kittyID     int // inline-range ID (Kitty only)
 	kittyActive bool
+	err         error
 	errText     string
+}
+
+// inlineFailureLabel returns the short inline-box label for a failed load:
+// "conn reset", "timeout", "HTTP 403" or "load err".
+func inlineFailureLabel(ent *inlineThumb) string {
+	if ent == nil {
+		return "load err"
+	}
+	if ent.err != nil {
+		return media.FailureLabel(ent.err)
+	}
+	if ent.errText != "" {
+		return media.FailureLabel(errors.New(ent.errText))
+	}
+	return "load err"
+}
+
+// selectedInlineFailure returns the selected post's failed inline entry, if
+// any. It is used to surface the full error in the footer.
+func (m *Model) selectedInlineFailure() *inlineThumb {
+	t := &m.thread
+	if m.view != viewThread || !t.loaded || t.selected < 0 || t.selected >= len(t.posts) {
+		return nil
+	}
+	ent := t.inline[t.posts[t.selected].No]
+	if ent == nil || ent.phase != inlineFailed {
+		return nil
+	}
+	return ent
+}
+
+// syncInlineErrorFooter shows the selected post's full inline load error in
+// the footer, clearing the previous inline error status when selecting away.
+func (m *Model) syncInlineErrorFooter() {
+	if ent := m.selectedInlineFailure(); ent != nil && ent.errText != "" {
+		m.setStatus(ent.errText, statusErr)
+		m.inlineErrStatus = ent.errText
+		return
+	}
+	if m.inlineErrStatus != "" && m.status == m.inlineErrStatus {
+		m.setStatus("", statusInfo)
+	}
+	m.inlineErrStatus = ""
+}
+
+// inlineResetHintThreshold is the number of conn-reset failures in the current
+// thread that triggers the one-time proxy/mirror hint.
+const inlineResetHintThreshold = 3
+
+// connResetCount counts failed inline thumbnails in the current thread whose
+// cause is a connection reset.
+func (m *Model) connResetCount() int {
+	n := 0
+	for _, e := range m.thread.inline {
+		if e != nil && e.phase == inlineFailed && inlineFailureLabel(e) == "conn reset" {
+			n++
+		}
+	}
+	return n
+}
+
+// maybeShowResetHint shows a single concise hint when at least three visible
+// thumbnails hit connection resets. It never replaces a real error: if the
+// selected post's full error footer or any error status is active, the hint
+// waits until the error is no longer on screen.
+func (m *Model) maybeShowResetHint() {
+	t := &m.thread
+	if t.inlineResetHintShown || m.view != viewThread || !t.loaded || m.overlay != overlayNone {
+		return
+	}
+	if m.connResetCount() < inlineResetHintThreshold {
+		return
+	}
+	if m.inlineErrorFooterLines() != nil || m.selectedInlineFailure() != nil || m.statusK == statusErr {
+		return
+	}
+	m.setStatus("Repeated i.4cdn.org resets — press I to hide thumbs, or set HTTPS_PROXY / [media] image_base_url (docs/CONFIGURATION.md)", statusInfo)
+	t.inlineResetHintShown = true
+}
+
+// resetFailedInline drops failed inline entries so the lazy pipeline retries
+// them (used by refresh; thread re-entry already resets all inline state).
+func (m *Model) resetFailedInline() {
+	t := &m.thread
+	if len(t.inline) == 0 {
+		return
+	}
+	var failed []int
+	for no, e := range t.inline {
+		if e.phase == inlineFailed {
+			if e.kittyActive {
+				m.queueControl(media.KittyDelete(e.kittyID))
+			}
+			failed = append(failed, no)
+		}
+	}
+	sort.Ints(failed)
+	for _, no := range failed {
+		delete(t.inline, no)
+	}
+	if len(failed) > 0 && m.inlineErrStatus != "" && m.status == m.inlineErrStatus {
+		m.setStatus("", statusInfo)
+		m.inlineErrStatus = ""
+	}
 }
 
 // inlineSignature captures every input that changes inline layout/rendering.
@@ -178,6 +284,10 @@ func (m *Model) resetInlineState(deleteKitty bool) {
 	t.inlineKittyIDs = make(map[int]int)
 	t.inlineKittySeq = 0
 	t.inlineSig = inlineSignature{}
+	if m.inlineErrStatus != "" && m.status == m.inlineErrStatus {
+		m.setStatus("", statusInfo)
+	}
+	m.inlineErrStatus = ""
 }
 
 // syncInlineState compares the current layout/config signature with the one
@@ -349,12 +459,19 @@ func (m *Model) onInlineLoaded(msg inlineThumbLoadedMsg) tea.Cmd {
 	}
 	if msg.err != nil {
 		ent.phase = inlineFailed
+		ent.err = msg.err
 		ent.errText = msg.err.Error()
 		m.renderThread()
+		if m.overlay == overlayNone {
+			m.syncInlineErrorFooter()
+		}
 		return nil
 	}
 	ent.img = msg.img
 	ent.phase = inlineLoaded
+	if m.overlay == overlayNone {
+		m.syncInlineErrorFooter()
+	}
 	// The Update wrapper's inline pipeline starts the render job (and the
 	// next queued fetch) after this handler returns.
 	return nil
@@ -374,8 +491,12 @@ func (m *Model) onInlineRendered(msg inlineThumbRenderedMsg) tea.Cmd {
 	}
 	if msg.err != nil {
 		ent.phase = inlineFailed
+		ent.err = msg.err
 		ent.errText = msg.err.Error()
 		m.renderThread()
+		if m.overlay == overlayNone {
+			m.syncInlineErrorFooter()
+		}
 		return nil
 	}
 	ent.content = msg.content
@@ -390,6 +511,9 @@ func (m *Model) onInlineRendered(msg inlineThumbRenderedMsg) tea.Cmd {
 		m.queueControl(msg.control)
 	}
 	m.renderThread()
+	if m.overlay == overlayNone {
+		m.syncInlineErrorFooter()
+	}
 	return nil
 }
 
@@ -560,7 +684,7 @@ func (m *Model) inlineReadyLines(p models.Post, s st, cols, rows int) ([]string,
 // boxes (spoilered images) are filled with blocks and labelled; loading boxes
 // are a bordered empty box with a short label. Every line spans exactly cols
 // cells so replacing the box with a thumbnail never shifts layout.
-func inlinePlaceholderLines(cols, rows int, label string, s st, masked bool) []string {
+func inlinePlaceholderLines(cols, rows int, label string, s st, masked, failedSelected bool) []string {
 	if cols < 8 {
 		cols = 8
 	}
@@ -577,6 +701,13 @@ func inlinePlaceholderLines(cols, rows int, label string, s st, masked bool) []s
 		fill = s.spoiler().Bold(true)
 		labelStyle = s.yellow().Bold(true)
 		fillChar = "▒"
+	} else if failedSelected {
+		// On a selected post the regular border/muted colors can blend into
+		// the selection background. Use the theme's selection foreground for a
+		// high-contrast border and bold label; in the mono theme the style set
+		// already carries reverse video, so the box stays crisp there too.
+		border = s.selFG()
+		labelStyle = s.selFG().Bold(true)
 	}
 	lines := make([]string, rows)
 	lines[0] = border.Render("┌" + strings.Repeat("─", inner) + "┐")

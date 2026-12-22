@@ -17,7 +17,7 @@ func TestDefaults(t *testing.T) {
 	if cfg.ShowNSFW || cfg.RevealSpoilers || cfg.FilterReplies {
 		t.Fatalf("unsafe defaults: %+v", cfg)
 	}
-	if !cfg.Media.PreferThumbnail || !cfg.Media.InlineThumbnails || cfg.Media.InlineThumbRows != 6 {
+	if !cfg.Media.PreferThumbnail || !cfg.Media.InlineThumbnails || cfg.Media.InlineThumbRows != 6 || cfg.Media.ImageBaseURL != DefaultImageBaseURL {
 		t.Fatalf("media defaults wrong: %+v", cfg.Media)
 	}
 }
@@ -42,7 +42,7 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 		ExternalPlayer: "mpv --fs",
 		DefaultSort:    SortReplies,
 		FilterReplies:  true,
-		Media:          MediaConfig{PreferThumbnail: false, InlineThumbnails: false, InlineThumbRows: 10},
+		Media:          MediaConfig{PreferThumbnail: false, InlineThumbnails: false, InlineThumbRows: 10, ImageBaseURL: "https://media.example.test/mirror"},
 	}
 	if err := Save(path, want); err != nil {
 		t.Fatalf("Save: %v", err)
@@ -59,7 +59,7 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, key := range []string{"theme", "image_protocol", "show_nsfw", "reveal_spoilers", "external_player", "default_sort", "filter_replies", "[media]", "prefer_thumbnail", "inline_thumbnails", "inline_thumb_rows"} {
+	for _, key := range []string{"theme", "image_protocol", "show_nsfw", "reveal_spoilers", "external_player", "default_sort", "filter_replies", "[media]", "prefer_thumbnail", "inline_thumbnails", "inline_thumb_rows", "image_base_url"} {
 		if !strings.Contains(string(raw), key) {
 			t.Errorf("saved file missing key %q:\n%s", key, raw)
 		}
@@ -88,7 +88,7 @@ func TestPartialFileKeepsDefaults(t *testing.T) {
 	if cfg.ImageProtocol != ProtocolAuto || cfg.DefaultSort != SortBump || cfg.RevealSpoilers {
 		t.Fatalf("unset values did not keep defaults: %+v", cfg)
 	}
-	if cfg.FilterReplies || !cfg.Media.PreferThumbnail || !cfg.Media.InlineThumbnails || cfg.Media.InlineThumbRows != 6 {
+	if cfg.FilterReplies || !cfg.Media.PreferThumbnail || !cfg.Media.InlineThumbnails || cfg.Media.InlineThumbRows != 6 || cfg.Media.ImageBaseURL != DefaultImageBaseURL {
 		t.Fatalf("Sprint 2/3 defaults missing for legacy file: %+v", cfg)
 	}
 }
@@ -266,5 +266,70 @@ func TestInlineThumbRowsClamped(t *testing.T) {
 	}
 	if !cfg.Media.InlineThumbnails {
 		t.Fatal("omitted inline_thumbnails should keep its true default")
+	}
+}
+
+func TestImageBaseURLConfig(t *testing.T) {
+	// Default applies when the key is absent.
+	cfg, err := Load(filepath.Join(t.TempDir(), "missing.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Media.ImageBaseURL != DefaultImageBaseURL {
+		t.Fatalf("default image_base_url = %q, want %q", cfg.Media.ImageBaseURL, DefaultImageBaseURL)
+	}
+
+	// A valid custom mirror/proxy is trimmed of trailing slashes and kept.
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := os.WriteFile(path, []byte("[media]\nimage_base_url = \"  http://127.0.0.1:8080/thumb/  \"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err = Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Media.ImageBaseURL != "http://127.0.0.1:8080/thumb" {
+		t.Fatalf("custom image_base_url = %q", cfg.Media.ImageBaseURL)
+	}
+	if !cfg.Media.InlineThumbnails || !cfg.Media.PreferThumbnail || cfg.Media.InlineThumbRows != DefaultInlineThumbRows {
+		t.Fatalf("other media defaults changed: %+v", cfg.Media)
+	}
+
+	// Empty, non-http(s), hostless and query-bearing values fall back safely.
+	for _, bad := range []string{
+		"",
+		"   ",
+		"ftp://mirror.example.test",
+		"not a url",
+		"https:///no-host",
+		"https://mirror.example.test/?x=1",
+	} {
+		c := Default()
+		c.Media.ImageBaseURL = bad
+		c.Normalize()
+		if c.Media.ImageBaseURL != DefaultImageBaseURL {
+			t.Errorf("Normalize(image_base_url=%q) = %q, want default %q", bad, c.Media.ImageBaseURL, DefaultImageBaseURL)
+		}
+	}
+
+	// Saving writes the normalized key back out.
+	cfg = Default()
+	cfg.Media.ImageBaseURL = "https://mirror.example.test/"
+	if err := Save(path, cfg); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `image_base_url = "https://mirror.example.test"`) {
+		t.Fatalf("saved config missing normalized image_base_url:\n%s", raw)
+	}
+	loaded, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.Media.ImageBaseURL != "https://mirror.example.test" {
+		t.Fatalf("reloaded image_base_url = %q", loaded.Media.ImageBaseURL)
 	}
 }

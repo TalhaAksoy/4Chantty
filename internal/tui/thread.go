@@ -59,6 +59,9 @@ type threadState struct {
 	inlineSig      inlineSignature
 	inlineKittyIDs map[int]int
 	inlineKittySeq int
+	// inlineResetHintShown records that the one-time repeated-reset hint was
+	// already shown for this thread visit.
+	inlineResetHintShown bool
 }
 
 // wrapKey is the cache key for wrapped comment lines.
@@ -152,6 +155,7 @@ func (m *Model) startThread(board string, no int) tea.Cmd {
 	t.searchQuery = ""
 	t.searchMatches = nil
 	t.searchCur = 0
+	t.inlineResetHintShown = false
 	m.invalidateWrapCache()
 	t.vp.SetYOffset(0)
 
@@ -573,7 +577,7 @@ func (m *Model) buildThreadLines() ([]string, []int) {
 				case p.Spoiler && !m.cfg.RevealSpoilers:
 					// Spoilered images stay masked until spoilers are revealed
 					// and are never fetched while masked.
-					for _, l := range inlinePlaceholderLines(cols, rows, "spoiler image", s, true) {
+					for _, l := range inlinePlaceholderLines(cols, rows, "spoiler image", s, true, false) {
 						add(l)
 					}
 				default:
@@ -583,14 +587,23 @@ func (m *Model) buildThreadLines() ([]string, []int) {
 						}
 					} else {
 						label := "loading thumb…"
+						failedSelected := false
 						if ent := t.inline[p.No]; ent != nil && ent.phase == inlineFailed {
-							label = "no thumbnail"
+							// Posts with image metadata distinguish failed loads
+							// from missing attachments with a short cause label;
+							// the full error is shown in the footer on selection.
+							label = inlineFailureLabel(ent)
+							failedSelected = selected
 						}
-						for _, l := range inlinePlaceholderLines(cols, rows, label, s, false) {
+						for _, l := range inlinePlaceholderLines(cols, rows, label, s, false, failedSelected) {
 							add(l)
 						}
 					}
 				}
+				// One blank spacer line between the thumbnail box and the post
+				// text keeps dense threads readable without shifting geometry
+				// when thumbnails load.
+				add("")
 			}
 		}
 
@@ -713,6 +726,7 @@ func (m *Model) moveThreadSelection(delta int) {
 	m.markSelectedSeen()
 	m.renderThread()
 	m.scrollThreadToSelected(false)
+	m.syncInlineErrorFooter()
 }
 
 func (m *Model) selectThreadTop() {
@@ -724,6 +738,7 @@ func (m *Model) selectThreadTop() {
 	m.markSelectedSeen()
 	m.renderThread()
 	m.scrollThreadToSelected(true)
+	m.syncInlineErrorFooter()
 }
 
 func (m *Model) selectThreadBottom() {
@@ -735,6 +750,7 @@ func (m *Model) selectThreadBottom() {
 	m.markSelectedSeen()
 	m.renderThread()
 	m.scrollThreadToSelected(false)
+	m.syncInlineErrorFooter()
 }
 
 // scrollThreadLines scrolls by deltaLines and moves the selection to the post
@@ -752,6 +768,7 @@ func (m *Model) scrollThreadLines(deltaLines int) {
 	}
 	m.renderThread()
 	t.vp.SetYOffset(top)
+	m.syncInlineErrorFooter()
 }
 
 // scrollThreadHalf implements Ctrl+D / Ctrl+U: scroll half a page and select
@@ -770,6 +787,7 @@ func (m *Model) scrollThreadHalf(dir int) {
 	}
 	m.renderThread()
 	t.vp.SetYOffset(top)
+	m.syncInlineErrorFooter()
 }
 
 // findPostIndex returns the index of post no in the loaded thread, or -1.
@@ -798,6 +816,7 @@ func (m *Model) jumpToPost(no int, push bool) bool {
 	m.markSelectedSeen()
 	m.renderThread()
 	m.scrollThreadToSelected(true)
+	m.syncInlineErrorFooter()
 	return true
 }
 
@@ -810,6 +829,7 @@ func (m *Model) jumpToQuote(q models.QuoteRef) tea.Cmd {
 	}
 	if m.jumpToPost(q.No, true) {
 		m.setStatus(fmt.Sprintf("Jumped to No.%d · press u to jump back", q.No), statusInfo)
+		m.syncInlineErrorFooter()
 	}
 	return nil
 }
@@ -819,6 +839,7 @@ func (m *Model) jumpToQuote(q models.QuoteRef) tea.Cmd {
 func (m *Model) jumpToReplyRef(no int) tea.Cmd {
 	if m.jumpToPost(no, true) {
 		m.setStatus(fmt.Sprintf("Jumped to No.%d · press u to jump back", no), statusInfo)
+		m.syncInlineErrorFooter()
 	}
 	return nil
 }
@@ -834,6 +855,7 @@ func (m *Model) jumpBack() tea.Cmd {
 	t.history = t.history[:len(t.history)-1]
 	if m.jumpToPost(target, false) {
 		m.setStatus(fmt.Sprintf("Jumped back to No.%d", target), statusInfo)
+		m.syncInlineErrorFooter()
 	}
 	return nil
 }
@@ -1017,6 +1039,7 @@ func (m *Model) selectThreadSearchMatch(i int, announce bool) {
 	}
 	m.renderThread()
 	m.scrollThreadToSelected(true)
+	m.syncInlineErrorFooter()
 }
 
 // stepThreadSearch moves to the next (delta=+1) or previous (delta=-1) match.
@@ -1060,6 +1083,9 @@ func (m *Model) refreshThread() tea.Cmd {
 	refresh := t.loaded
 	if refresh {
 		t.refreshing = true
+		// Pressing r retries thumbnails that failed earlier (failed loads are
+		// never cached, so the pipeline refetches them from the network).
+		m.resetFailedInline()
 	} else {
 		t.loading = true
 	}
@@ -1174,5 +1200,6 @@ func (m *Model) clickThread(row int) tea.Cmd {
 	m.markSelectedSeen()
 	m.renderThread()
 	m.scrollThreadToSelected(false)
+	m.syncInlineErrorFooter()
 	return nil
 }

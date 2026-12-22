@@ -10,6 +10,8 @@ chantty --board g     # live: https://a.4cdn.org, strictly 1 request/second
 
 > Not affiliated with 4chan. Built with AI assistance. chantty never posts, replies, votes or handles CAPTCHAs.
 
+**Repository:** https://github.com/TalhaAksoy/4Chantty
+
 ## Screenshots
 
 Screenshots are captured from `chantty --demo` and added to [`assets/`](assets/README.md) right before the public announcement. Planned files (drop-in names are listed in `assets/README.md`):
@@ -104,9 +106,10 @@ filter_replies = false      # collapse matching replies inside threads
 prefer_thumbnail = true     # live image viewer opens s.jpg first; "t" loads full size
 inline_thumbnails = true    # lazy inline thumbnails for visible image posts ("I" toggles)
 inline_thumb_rows = 6       # reserved box height, 4-12 (width = 3 x rows)
+image_base_url = "https://i.4cdn.org"  # media host/mirror; proxy env vars (HTTP(S)_PROXY/ALL_PROXY) also work
 ```
 
-`library.toml` (same directory) stores favorite boards, bookmarked threads, read state and word/subject filters. See [docs/CONFIGURATION.md](docs/CONFIGURATION.md) for `library.toml`, cache locations, API compliance (1 req/sec, ETag/`If-Modified-Since`, 24h board cache, 429 Retry-After cooldown) and image-protocol troubleshooting (including tmux `allow-passthrough` and the `halfblocks` fallback).
+`library.toml` (same directory) stores favorite boards, bookmarked threads, read state and word/subject filters. See [docs/CONFIGURATION.md](docs/CONFIGURATION.md) for `library.toml`, cache locations, API compliance (1 req/sec, ETag/`If-Modified-Since`, 24h board cache, 429 Retry-After cooldown), media proxy/mirror settings (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` incl. SOCKS5, `image_base_url`) and image-protocol troubleshooting (including tmux `allow-passthrough` and the `halfblocks` fallback).
 
 ## How it works
 
@@ -131,11 +134,11 @@ scripts/pty_smoke.py   End-to-end PTY smoke test (half blocks + Kitty placeholde
 
 ```sh
 make fmt          # gofmt -l .
-make vet          # go vet ./... and go vet -tags=live ./internal/api
+make vet          # go vet ./... and go vet -tags=live ./...
 make test         # go test -count=1 ./...
 make race         # go test -race -count=1 ./...
 make smoke        # builds a temp binary and runs scripts/pty_smoke.py --demo
-make live-test    # OPT-IN live 4chan read test (4 rate-limited requests, ~4s)
+make live-test    # OPT-IN live 4chan API + real i.4cdn.org s.jpg test (needs network)
 make release-dry  # folder-wrapped archives + checksums.txt in dist/
 make bench        # BenchmarkBuildThreadLines (300-post synthetic thread)
 ```
